@@ -1,0 +1,31 @@
+{
+  "user": {
+    "full_name": "Alex Martin",
+    "primary_emails": ["alex@example-mail.test", "alex+shop@example-mail.test"],
+    "owned_domains": ["example-mail.test"],
+    "alias_domains_or_patterns": ["+shop@", "@alias.example-mail.test"]
+  },
+  "jurisdictions": ["EU_GDPR", "CH_NFADP", "UK_GDPR", "US_CCPA"],
+  "default_language": "en",
+  "auto_localize_by_tld": true,
+  "connectors": {
+    "email": ["gmail", "imap_proton_bridge"],
+    "vaults": ["1password"],
+    "transactions": ["transactions_csv"]
+  },
+  "protection_perimeter": {
+    "country_presets": ["CH", "EU", "UK", "US"],
+    "employers_and_entities": ["Northstar Labs AG", "northstar-labs.example"],
+    "protected_domains": ["dropbox.com", "github.com"],
+    "protected_keywords": ["daycare", "pediatric"],
+    "warranty_months": 24,
+    "active_recency_months": 12
+  },
+  "drip_policy": {
+    "mode": "drafts_only",
+    "batch_size": 25,
+    "batch_interval_minutes": 120,
+    "archive_folder": "Privacy Erasures"
+  },
+  "interview_completed": true
+}

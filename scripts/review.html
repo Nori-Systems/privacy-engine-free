@@ -1,0 +1,1119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Privacy Engine — Local Ledger Review</title>
+<style>
+  :root {
+    --bg: #f6f2ea;
+    --surface: #fffdf9;
+    --surface-subtle: #faf7f0;
+    --border: #ded5c4;
+    --border-subtle: #ede7da;
+    --text: #131b15;
+    --text-muted: #374239;
+    --text-faint: #4e5b50;
+
+    --keep-bg: #e9f5ef;
+    --keep-border: #2d6a4f;
+    --keep-text: #1b4332;
+    --keep-solid: #2d6a4f;
+
+    --review-bg: #fffbeb;
+    --review-border: #b45309;
+    --review-text: #78350f;
+    --review-solid: #b45309;
+
+    --delete-bg: #fceee9;
+    --delete-border: #c85a32;
+    --delete-text: #991b1b;
+    --delete-solid: #b91c1c;
+
+    --primary: #2d6a4f;
+    --primary-hover: #1b4332;
+    --primary-text: #ffffff;
+
+    --focus-ring: #2d6a4f;
+    --row-active-bg: #e9f5ef;
+    --shadow-sm: 0 1px 2px rgba(19, 27, 21, 0.05);
+    --shadow-md: 0 8px 24px rgba(19, 27, 21, 0.12);
+    --radius: 8px;
+  }
+
+  [data-theme="dark"] {
+    --bg: #131b15;
+    --surface: #1c271f;
+    --surface-subtle: #26362a;
+    --border: #374239;
+    --border-subtle: #26362a;
+    --text: #f6f2ea;
+    --text-muted: #ded5c4;
+    --text-faint: #95d5b2;
+
+    --keep-bg: #1b4332;
+    --keep-border: #74c69d;
+    --keep-text: #d8f3dc;
+    --keep-solid: #2d6a4f;
+
+    --review-bg: #451a03;
+    --review-border: #fbbf24;
+    --review-text: #fde68a;
+    --review-solid: #d97706;
+
+    --delete-bg: #450a0a;
+    --delete-border: #f87171;
+    --delete-text: #fecaca;
+    --delete-solid: #dc2626;
+
+    --primary: #74c69d;
+    --primary-hover: #95d5b2;
+    --primary-text: #131b15;
+
+    --focus-ring: #74c69d;
+    --row-active-bg: #1b4332;
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+    --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.55);
+  }
+
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    box-shadow: var(--shadow-sm);
+  }
+  .topbar-inner {
+    max-width: 1440px;
+    margin: 0 auto;
+    padding: 12px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .topbar-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .brand {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .brand h1 {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+  .brand-sub {
+    font-size: 12px;
+    color: var(--text-muted);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+
+  .stats-group {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .stat-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    background: var(--surface-subtle);
+    color: var(--text);
+    border: 1px solid var(--border);
+  }
+  .stat-chip.keep { background: var(--keep-bg); color: var(--keep-text); border-color: var(--keep-border); }
+  .stat-chip.review { background: var(--review-bg); color: var(--review-text); border-color: var(--review-border); }
+  .stat-chip.delete { background: var(--delete-bg); color: var(--delete-text); border-color: var(--delete-border); }
+  .stat-chip.changed { color: var(--text-muted); }
+
+  .save-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--keep-bg);
+    color: var(--keep-text);
+    border: 1px solid var(--keep-border);
+  }
+  .save-pill.saving { background: var(--review-bg); color: var(--review-text); border-color: var(--review-border); }
+  .save-pill.error { background: var(--delete-bg); color: var(--delete-text); border-color: var(--delete-border); }
+  .dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+
+  .cta-cluster {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .theme-btn, .btn-subtle {
+    min-height: 40px;
+    padding: 0 12px;
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .theme-btn:hover, .btn-subtle:hover { background: var(--surface-subtle); }
+
+  select.wave-select {
+    min-height: 40px;
+    padding: 0 10px;
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 500;
+  }
+  .btn-primary {
+    min-height: 40px;
+    padding: 0 16px;
+    border-radius: 999px;
+    border: none;
+    background: var(--primary);
+    color: var(--primary-text);
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: var(--shadow-sm);
+  }
+  .btn-primary:hover { background: var(--primary-hover); }
+  .btn-primary:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+  }
+
+  .approval-banner {
+    display: none;
+    background: var(--keep-bg);
+    border-bottom: 1px solid var(--keep-border);
+    color: var(--keep-text);
+    padding: 12px 20px;
+  }
+  .approval-banner.visible { display: block; }
+  .approval-banner-inner {
+    max-width: 1440px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    font-size: 14px;
+  }
+
+  .container {
+    max-width: 1440px;
+    margin: 0 auto;
+    padding: 16px 20px 88px;
+  }
+
+  .tabs {
+    display: flex;
+    gap: 8px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 14px;
+    flex-wrap: wrap;
+  }
+  .tab-btn {
+    min-height: 40px;
+    padding: 8px 14px;
+    border: none;
+    border-bottom: 3px solid transparent;
+    background: transparent;
+    color: var(--text-muted);
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .tab-btn:hover { color: var(--text); }
+  .tab-btn.active { color: var(--text); border-bottom-color: var(--primary); }
+  .tab-count {
+    font-size: 12px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    padding: 1px 7px;
+    border-radius: 999px;
+    background: var(--surface-subtle);
+    color: var(--text-muted);
+  }
+  .tab-btn.active .tab-count { background: var(--primary); color: var(--primary-text); }
+
+  .controls-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 12px;
+    padding: 10px 12px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+  }
+  .filters {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    flex: 1;
+    min-width: 260px;
+  }
+  .search-input, .filter-select {
+    min-height: 40px;
+    padding: 0 12px;
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--text);
+    font-size: 14px;
+  }
+  .search-input { min-width: 220px; flex: 1; max-width: 420px; }
+
+  .bulk-actions { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+  .btn-bulk-keep, .btn-bulk-delete {
+    min-height: 40px;
+    padding: 0 12px;
+    border-radius: var(--radius);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .btn-bulk-keep {
+    border: 1px solid var(--keep-border);
+    background: var(--keep-bg);
+    color: var(--keep-text);
+  }
+  .btn-bulk-delete {
+    border: 1px solid var(--delete-border);
+    background: var(--delete-bg);
+    color: var(--delete-text);
+  }
+  button:disabled { opacity: 0.45; cursor: not-allowed; }
+
+  .table-wrap {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow-x: auto;
+  }
+  table { width: 100%; border-collapse: collapse; min-width: 920px; }
+  thead th {
+    text-align: left;
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--text-muted);
+    background: var(--surface-subtle);
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+  }
+  tbody tr { border-bottom: 1px solid var(--border-subtle); }
+  tbody tr:last-child { border-bottom: none; }
+  tbody tr:hover { background: var(--surface-subtle); }
+  tbody tr.kb-focused {
+    background: var(--row-active-bg);
+    box-shadow: inset 3px 0 0 var(--focus-ring);
+  }
+  td { padding: 10px 12px; vertical-align: middle; }
+  .svc-name { font-weight: 600; color: var(--text); display: block; }
+  .svc-domain {
+    font-size: 12px;
+    color: var(--text-muted);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+  .svc-email {
+    font-size: 11.5px;
+    color: var(--text-faint);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    display: block;
+    margin-top: 2px;
+    max-width: 240px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .meta-tags { display: flex; flex-wrap: wrap; gap: 4px; }
+  .meta-tag {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 600;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    padding: 2px 6px;
+    border-radius: 4px;
+    background: var(--surface-subtle);
+    color: var(--text-muted);
+    pointer-events: none;
+  }
+
+  .activity-cell { white-space: nowrap; font-size: 13px; font-variant-numeric: tabular-nums; }
+  .activity-count { font-size: 11.5px; color: var(--text-faint); display: block; }
+  .notes-cell { font-size: 12.5px; color: var(--text-muted); max-width: 320px; }
+  .action-label {
+    font-size: 11px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    color: var(--text-faint);
+    display: block;
+    margin-top: 2px;
+  }
+
+  .seg-group {
+    display: inline-flex;
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    overflow: hidden;
+    background: var(--bg);
+    box-shadow: var(--shadow-sm);
+  }
+  .seg-btn {
+    min-height: 40px;
+    min-width: 70px;
+    padding: 0 11px;
+    border: none;
+    border-right: 1px solid var(--border);
+    background: transparent;
+    color: var(--text-muted);
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .seg-btn:last-child { border-right: none; }
+  .seg-btn:hover { background: var(--surface-subtle); color: var(--text); }
+  .seg-btn.active-KEEP { background: var(--keep-solid); color: #ffffff; }
+  .seg-btn.active-REVIEW { background: var(--review-solid); color: #ffffff; }
+  .seg-btn.active-DELETE { background: var(--delete-solid); color: #ffffff; }
+
+  .pagination {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 12px;
+    gap: 12px;
+    flex-wrap: wrap;
+    font-size: 13px;
+    color: var(--text-muted);
+  }
+  .page-btns { display: flex; align-items: center; gap: 8px; }
+
+  .footer-bar {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    padding: 8px 20px;
+    font-size: 12px;
+    color: var(--text-faint);
+    z-index: 30;
+  }
+  .footer-inner {
+    max-width: 1440px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  kbd {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 11px;
+    padding: 1px 5px;
+    border-radius: 4px;
+    border: 1px solid var(--border);
+    background: var(--surface-subtle);
+    color: var(--text);
+  }
+
+  .modal-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(19, 27, 21, 0.55);
+    z-index: 60;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    box-shadow: var(--shadow-md);
+    max-width: 500px;
+    width: 100%;
+    padding: 20px 22px;
+  }
+  .modal h2 { margin: 0 0 8px; font-size: 17px; }
+  .modal p { margin: 0 0 14px; color: var(--text-muted); font-size: 13.5px; }
+  .modal-summary {
+    background: var(--surface-subtle);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 12px;
+    margin-bottom: 16px;
+    font-size: 13px;
+  }
+  .modal-actions { display: flex; justify-content: flex-end; gap: 12px; }
+  .empty-state { text-align: center; padding: 40px 20px; color: var(--text-muted); }
+
+  @media (max-width: 640px) {
+    .container { padding-bottom: 104px; }
+    .search-input, .filter-select, select.wave-select { font-size: 16px; min-height: 44px; }
+    .btn-primary, .btn-subtle, .theme-btn, .tab-btn, .seg-btn, .btn-bulk-keep, .btn-bulk-delete {
+      min-height: 44px;
+    }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="topbar-row">
+      <div class="brand">
+        <h1>Privacy Engine &middot; Local Ledger Review</h1>
+        <span class="brand-sub" id="profile-label">Local Audit &middot; ledger.csv</span>
+      </div>
+
+      <div class="stats-group" aria-live="polite">
+        <span class="stat-chip keep">KEEP: <strong id="stat-keep">0</strong></span>
+        <span class="stat-chip review">REVIEW: <strong id="stat-review">0</strong></span>
+        <span class="stat-chip delete">DELETE: <strong id="stat-delete">0</strong></span>
+        <span class="stat-chip changed">Changed: <strong id="stat-changed">0</strong></span>
+        <span class="save-pill" id="save-pill"><span class="dot"></span><span id="save-text">Saved to ledger.csv</span></span>
+      </div>
+
+      <div class="cta-cluster">
+        <button type="button" class="theme-btn" id="theme-toggle">Theme</button>
+        <select id="wave-select" class="wave-select" aria-label="Phase 2 execution wave mode">
+          <option value="wave1_only">Wave 1 only (Priority 1 saved logins)</option>
+          <option value="all_waves">All approved DELETEs in waves</option>
+        </select>
+        <button type="button" class="btn-primary" id="approve-btn">Lock &amp; Approve Phase 2</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<section class="approval-banner" id="approval-banner" role="status">
+  <div class="approval-banner-inner">
+    <div id="approval-banner-text"></div>
+    <strong>Next step: return to your AI agent and confirm Phase 2 DPO resolution.</strong>
+  </div>
+</section>
+
+<main class="container">
+  <nav class="tabs" role="tablist" aria-label="Decision views">
+    <button type="button" class="tab-btn active" data-tab="priority1" role="tab" aria-selected="true">
+      Priority 1: Saved Logins <span class="tab-count" id="tab-count-priority1">0</span>
+    </button>
+    <button type="button" class="tab-btn" data-tab="review" role="tab" aria-selected="false">
+      Needs Review <span class="tab-count" id="tab-count-review">0</span>
+    </button>
+    <button type="button" class="tab-btn" data-tab="delete" role="tab" aria-selected="false">
+      All Delete <span class="tab-count" id="tab-count-delete">0</span>
+    </button>
+    <button type="button" class="tab-btn" data-tab="keep" role="tab" aria-selected="false">
+      Protected Keep <span class="tab-count" id="tab-count-keep">0</span>
+    </button>
+  </nav>
+
+  <section class="controls-bar" aria-label="Filters and bulk actions">
+    <div class="filters">
+      <input type="search" id="search-input" class="search-input" placeholder="Search domain, service, email, or notes... (press /)" aria-label="Search services" />
+      <select id="category-filter" class="filter-select" aria-label="Filter by category">
+        <option value="">All categories</option>
+      </select>
+      <select id="source-filter" class="filter-select" aria-label="Filter by source">
+        <option value="">All sources</option>
+      </select>
+      <button type="button" class="btn-subtle" id="clear-filters-btn">Clear</button>
+    </div>
+
+    <div class="bulk-actions">
+      <button type="button" class="btn-bulk-keep" id="bulk-keep-btn">Mark visible as Keep</button>
+      <button type="button" class="btn-bulk-delete" id="bulk-delete-btn">Mark visible as Delete</button>
+    </div>
+  </section>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th style="width: 24%;">Service &amp; Domain</th>
+          <th style="width: 14%;">Category &amp; Sources</th>
+          <th style="width: 12%;">Last Activity</th>
+          <th style="width: 26%;">Evidence &amp; Action</th>
+          <th style="width: 24%;">Decision</th>
+        </tr>
+      </thead>
+      <tbody id="table-body">
+        <tr><td colspan="5" class="empty-state">Loading ledger.csv...</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="pagination">
+    <div id="page-info">Showing 0 of 0</div>
+    <div class="page-btns">
+      <button type="button" class="btn-subtle" id="prev-page-btn">&larr; Previous</button>
+      <span id="page-num">Page 1 / 1</span>
+      <button type="button" class="btn-subtle" id="next-page-btn">Next &rarr;</button>
+    </div>
+  </div>
+</main>
+
+<footer class="footer-bar">
+  <div class="footer-inner">
+    <div>
+      Shortcuts: <kbd>j</kbd>/<kbd>k</kbd> navigate &middot; <kbd>1</kbd> Keep &middot; <kbd>2</kbd> Review &middot; <kbd>3</kbd> Delete &middot; <kbd>/</kbd> search &middot; <kbd>Esc</kbd> unfocus
+    </div>
+    <div>Local-only (127.0.0.1) &middot; Atomic saves to <code>ledger.csv</code></div>
+  </div>
+</footer>
+
+<div class="modal-backdrop" id="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+  <div class="modal">
+    <h2 id="modal-title">Confirm Action</h2>
+    <p id="modal-desc"></p>
+    <div class="modal-summary" id="modal-summary"></div>
+    <div class="modal-actions">
+      <button type="button" class="btn-subtle" id="modal-cancel">Cancel</button>
+      <button type="button" class="btn-primary" id="modal-confirm">Confirm</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const PAGE_SIZE = 100;
+  const PRIORITY1_ACTIONS = new Set(["both", "self_service_delete"]);
+  const VAULT_PREFIXES = ["vault", "1password", "protonpass", "bitwarden", "keepass", "csv_vault"];
+  const MAIL_PREFIXES = ["gmail", "protonmail", "imap", "mbox", "eml", "mail"];
+
+  const state = {
+    rows: [],
+    byDomain: new Map(),
+    tab: "priority1",
+    search: "",
+    category: "",
+    source: "",
+    page: 1,
+    focusedIndex: 0,
+    changedDomains: new Set(),
+    inflightSaves: 0,
+    modalAction: null,
+  };
+
+  const savedTheme = localStorage.getItem("pe_review_theme");
+  const prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+  document.documentElement.dataset.theme = savedTheme || (prefersDark ? "dark" : "light");
+  document.getElementById("theme-toggle").addEventListener("click", () => {
+    const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+    document.documentElement.dataset.theme = next;
+    localStorage.setItem("pe_review_theme", next);
+  });
+
+  function esc(str) {
+    return String(str || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function hasSourcePrefix(srcs, prefixes) {
+    return srcs.some((s) => prefixes.some((p) => s.toLowerCase().startsWith(p)));
+  }
+
+  function defaultActionForDelete(row) {
+    const srcs = (row.sources || "").split("|").filter(Boolean);
+    const hasVault = hasSourcePrefix(srcs, VAULT_PREFIXES);
+    const hasMail = hasSourcePrefix(srcs, MAIL_PREFIXES);
+    if (hasVault && hasMail) return "both";
+    if (hasVault) return "self_service_delete";
+    if ((row.category || "") === "newsletter") return "unsubscribe_only";
+    return "gdpr_email";
+  }
+
+  function setSaveStatus(kind, text) {
+    const pill = document.getElementById("save-pill");
+    const label = document.getElementById("save-text");
+    pill.className = "save-pill" + (kind === "saving" ? " saving" : kind === "error" ? " error" : "");
+    label.textContent = text;
+  }
+
+  function computeCounts() {
+    let keep = 0, review = 0, del = 0, p1 = 0;
+    for (const r of state.rows) {
+      if (r.decision === "KEEP") keep++;
+      else if (r.decision === "REVIEW") review++;
+      else if (r.decision === "DELETE") {
+        del++;
+        if (PRIORITY1_ACTIONS.has(r.action_type)) p1++;
+      }
+    }
+    return { keep, review, del, p1 };
+  }
+
+  function updateCounters() {
+    const c = computeCounts();
+    document.getElementById("stat-keep").textContent = c.keep;
+    document.getElementById("stat-review").textContent = c.review;
+    document.getElementById("stat-delete").textContent = c.del;
+    document.getElementById("stat-changed").textContent = state.changedDomains.size;
+
+    document.getElementById("tab-count-priority1").textContent = c.p1;
+    document.getElementById("tab-count-review").textContent = c.review;
+    document.getElementById("tab-count-delete").textContent = c.del;
+    document.getElementById("tab-count-keep").textContent = c.keep;
+  }
+
+  function getFilteredRows() {
+    const q = state.search.trim().toLowerCase();
+    const cat = state.category;
+    const src = state.source;
+    const tab = state.tab;
+
+    return state.rows.filter((r) => {
+      if (tab === "priority1") {
+        if (!(r.decision === "DELETE" && PRIORITY1_ACTIONS.has(r.action_type))) return false;
+      } else if (tab === "review") {
+        if (r.decision !== "REVIEW") return false;
+      } else if (tab === "delete") {
+        if (r.decision !== "DELETE") return false;
+      } else if (tab === "keep") {
+        if (r.decision !== "KEEP") return false;
+      }
+
+      if (cat && r.category !== cat) return false;
+      if (src && !(r.sources || "").split("|").includes(src)) return false;
+      if (q) {
+        const hay = `${r.service} ${r.domain} ${r.email_used} ${r.notes} ${r.category}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+  }
+
+  function renderTable() {
+    const filtered = getFilteredRows();
+    const total = filtered.length;
+    const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+    if (state.page > totalPages) state.page = totalPages;
+    if (state.page < 1) state.page = 1;
+
+    const start = (state.page - 1) * PAGE_SIZE;
+    const pageRows = filtered.slice(start, start + PAGE_SIZE);
+
+    if (state.focusedIndex >= pageRows.length) {
+      state.focusedIndex = Math.max(0, pageRows.length - 1);
+    }
+
+    const bulkKeep = document.getElementById("bulk-keep-btn");
+    const bulkDel = document.getElementById("bulk-delete-btn");
+    bulkKeep.textContent = `Mark visible (${total}) as Keep`;
+    bulkDel.textContent = `Mark visible (${total}) as Delete`;
+    bulkKeep.disabled = total === 0;
+    bulkDel.disabled = total === 0;
+
+    const endIdx = Math.min(start + pageRows.length, total);
+    document.getElementById("page-info").textContent =
+      total === 0 ? "Showing 0 of 0" : `Showing ${start + 1}–${endIdx} of ${total} matching services`;
+    document.getElementById("page-num").textContent = `Page ${state.page} / ${totalPages}`;
+    document.getElementById("prev-page-btn").disabled = state.page <= 1;
+    document.getElementById("next-page-btn").disabled = state.page >= totalPages;
+
+    const tbody = document.getElementById("table-body");
+    if (pageRows.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="5" class="empty-state">No services match this tab and filter. Clear search or switch tabs.</td></tr>`;
+      return;
+    }
+
+    tbody.innerHTML = pageRows.map((r, idx) => {
+      const srcs = (r.sources || "").split("|").filter(Boolean);
+      const srcTags = srcs.map((s) => `<span class="meta-tag">${esc(s)}</span>`).join("");
+      const focusedClass = idx === state.focusedIndex ? "kb-focused" : "";
+      return `
+        <tr data-domain="${esc(r.domain)}" data-idx="${idx}" class="${focusedClass}">
+          <td>
+            <span class="svc-name">${esc(r.service)}</span>
+            <span class="svc-domain">${esc(r.domain)}</span>
+            ${r.email_used ? `<span class="svc-email" title="${esc(r.email_used)}">${esc(r.email_used)}</span>` : ""}
+          </td>
+          <td>
+            <div class="meta-tags">
+              <span class="meta-tag">${esc(r.category)}</span>
+              ${srcTags}
+            </div>
+          </td>
+          <td class="activity-cell">
+            ${esc(r.last_activity || "—")}
+            <span class="activity-count">${esc(r.activity_count || "0")} events</span>
+          </td>
+          <td class="notes-cell">
+            ${esc(r.notes || "")}
+            ${r.action_type && r.action_type !== "none" ? `<span class="action-label">action: ${esc(r.action_type)}</span>` : ""}
+          </td>
+          <td>
+            <div class="seg-group" role="group" aria-label="Decision for ${esc(r.service)}">
+              <button type="button" class="seg-btn ${r.decision === "KEEP" ? "active-KEEP" : ""}" data-dec="KEEP">Keep</button>
+              <button type="button" class="seg-btn ${r.decision === "REVIEW" ? "active-REVIEW" : ""}" data-dec="REVIEW">Review</button>
+              <button type="button" class="seg-btn ${r.decision === "DELETE" ? "active-DELETE" : ""}" data-dec="DELETE">Delete</button>
+            </div>
+          </td>
+        </tr>
+      `;
+    }).join("");
+  }
+
+  async function persistUpdates(updates) {
+    state.inflightSaves++;
+    setSaveStatus("saving", "Saving to ledger.csv...");
+    try {
+      const resp = await fetch("/api/update", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ updates }),
+      });
+      const data = await resp.json();
+      if (!resp.ok || !data.ok) throw new Error(data.error || "Save failed");
+      if (Array.isArray(data.updated_rows)) {
+        for (const ur of data.updated_rows) {
+          const row = state.byDomain.get(ur.domain);
+          if (row) {
+            row.decision = ur.decision;
+            row.action_type = ur.action_type;
+            row.status = ur.status;
+          }
+        }
+      }
+      state.inflightSaves = Math.max(0, state.inflightSaves - 1);
+      if (state.inflightSaves === 0) setSaveStatus("saved", "Saved to ledger.csv");
+    } catch (err) {
+      state.inflightSaves = Math.max(0, state.inflightSaves - 1);
+      setSaveStatus("error", "Save failed — retry");
+      console.error(err);
+    }
+  }
+
+  function applyDecisionOptimistic(domains, newDecision) {
+    const updates = [];
+    for (const dom of domains) {
+      const row = state.byDomain.get(dom);
+      if (!row || row.decision === newDecision) continue;
+      row.decision = newDecision;
+      if (newDecision === "DELETE") {
+        if (!row.action_type || row.action_type === "none") {
+          row.action_type = defaultActionForDelete(row);
+        }
+      } else {
+        row.action_type = "none";
+      }
+      state.changedDomains.add(dom);
+      updates.push({ domain: dom, decision: newDecision, action_type: row.action_type });
+    }
+    if (!updates.length) return;
+    updateCounters();
+    renderTable();
+    persistUpdates(updates);
+  }
+
+  function showApprovalBanner(approval) {
+    if (!approval) return;
+    const banner = document.getElementById("approval-banner");
+    const txt = document.getElementById("approval-banner-text");
+    const modeLabel = approval.wave_mode === "wave1_only"
+      ? "Wave 1 only (Priority 1 saved logins)"
+      : "All approved DELETEs in waves";
+    const c = approval.counts || {};
+    txt.innerHTML =
+      `<strong>Phase 2 Approved (${esc(modeLabel)}):</strong> ` +
+      `<strong>${esc(approval.approved_count)}</strong> DELETE services locked in <code>phase2_approved.json</code> ` +
+      `(KEEP: ${esc(c.KEEP ?? 0)}, REVIEW: ${esc(c.REVIEW ?? 0)}, DELETE total: ${esc(c.DELETE ?? 0)}).`;
+    banner.classList.add("visible");
+  }
+
+  function openModal(title, desc, summaryHtml, confirmLabel, defaultCancel, onConfirm) {
+    document.getElementById("modal-title").textContent = title;
+    document.getElementById("modal-desc").textContent = desc;
+    document.getElementById("modal-summary").innerHTML = summaryHtml;
+    document.getElementById("modal-confirm").textContent = confirmLabel;
+    state.modalAction = onConfirm;
+    document.getElementById("modal-backdrop").classList.add("open");
+    document.getElementById(defaultCancel ? "modal-cancel" : "modal-confirm").focus();
+  }
+
+  function closeModal() {
+    document.getElementById("modal-backdrop").classList.remove("open");
+    state.modalAction = null;
+  }
+
+  document.getElementById("modal-cancel").addEventListener("click", closeModal);
+  document.getElementById("modal-backdrop").addEventListener("click", (e) => {
+    if (e.target.id === "modal-backdrop") closeModal();
+  });
+  document.getElementById("modal-confirm").addEventListener("click", async () => {
+    const fn = state.modalAction;
+    closeModal();
+    if (fn) await fn();
+  });
+
+  document.getElementById("table-body").addEventListener("click", (e) => {
+    const btn = e.target.closest("button.seg-btn");
+    const tr = e.target.closest("tr[data-domain]");
+    if (!tr) return;
+    state.focusedIndex = Number(tr.dataset.idx) || 0;
+    if (btn) applyDecisionOptimistic([tr.dataset.domain], btn.dataset.dec);
+    else renderTable();
+  });
+
+  document.querySelectorAll(".tab-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".tab-btn").forEach((b) => {
+        b.classList.remove("active");
+        b.setAttribute("aria-selected", "false");
+      });
+      btn.classList.add("active");
+      btn.setAttribute("aria-selected", "true");
+      state.tab = btn.dataset.tab;
+      state.page = 1;
+      state.focusedIndex = 0;
+      renderTable();
+    });
+  });
+
+  const searchInput = document.getElementById("search-input");
+  searchInput.addEventListener("input", () => {
+    state.search = searchInput.value;
+    state.page = 1;
+    state.focusedIndex = 0;
+    renderTable();
+  });
+  document.getElementById("category-filter").addEventListener("change", (e) => {
+    state.category = e.target.value;
+    state.page = 1;
+    state.focusedIndex = 0;
+    renderTable();
+  });
+  document.getElementById("source-filter").addEventListener("change", (e) => {
+    state.source = e.target.value;
+    state.page = 1;
+    state.focusedIndex = 0;
+    renderTable();
+  });
+  document.getElementById("clear-filters-btn").addEventListener("click", () => {
+    state.search = "";
+    state.category = "";
+    state.source = "";
+    searchInput.value = "";
+    document.getElementById("category-filter").value = "";
+    document.getElementById("source-filter").value = "";
+    state.page = 1;
+    state.focusedIndex = 0;
+    renderTable();
+  });
+
+  document.getElementById("prev-page-btn").addEventListener("click", () => {
+    if (state.page > 1) {
+      state.page--;
+      state.focusedIndex = 0;
+      renderTable();
+    }
+  });
+  document.getElementById("next-page-btn").addEventListener("click", () => {
+    state.page++;
+    state.focusedIndex = 0;
+    renderTable();
+  });
+
+  document.getElementById("bulk-keep-btn").addEventListener("click", () => {
+    const filtered = getFilteredRows();
+    if (!filtered.length) return;
+    openModal(
+      "Bulk Mark as Keep",
+      "This marks all currently filtered services in this tab as KEEP and saves atomically to ledger.csv.",
+      `<strong>${filtered.length}</strong> services will be set to <strong>KEEP</strong>.`,
+      `Mark ${filtered.length} as Keep`,
+      false,
+      () => applyDecisionOptimistic(filtered.map((r) => r.domain), "KEEP")
+    );
+  });
+
+  document.getElementById("bulk-delete-btn").addEventListener("click", () => {
+    const filtered = getFilteredRows();
+    if (!filtered.length) return;
+    openModal(
+      "Bulk Mark as Delete",
+      "This marks all currently filtered services in this tab as DELETE and saves atomically to ledger.csv.",
+      `<strong>${filtered.length}</strong> services will be marked <strong>DELETE</strong> for Phase 2.`,
+      `Mark ${filtered.length} as Delete`,
+      true,
+      () => applyDecisionOptimistic(filtered.map((r) => r.domain), "DELETE")
+    );
+  });
+
+  document.getElementById("approve-btn").addEventListener("click", () => {
+    const waveMode = document.getElementById("wave-select").value;
+    const c = computeCounts();
+    const targetCount = waveMode === "wave1_only" ? c.p1 : c.del;
+    const modeLabel = waveMode === "wave1_only"
+      ? "Wave 1 only (Priority 1 saved logins)"
+      : "All approved DELETEs in waves";
+
+    openModal(
+      "Lock & Approve Phase 2",
+      "Locks decisions into phase2_approved.json and marks selected DELETE rows as status=approved. Zero emails are sent by this page.",
+      `<div><strong>Wave Mode:</strong> ${esc(modeLabel)}</div>` +
+      `<div><strong>Services approved for Phase 2:</strong> ${targetCount}</div>` +
+      `<div><strong>Protected KEEP:</strong> ${c.keep} &middot; <strong>REVIEW:</strong> ${c.review}</div>`,
+      `Approve ${targetCount} Services`,
+      false,
+      async () => {
+        setSaveStatus("saving", "Locking Phase 2 approval...");
+        try {
+          const resp = await fetch("/api/approve", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ wave_mode: waveMode }),
+          });
+          const data = await resp.json();
+          if (!resp.ok || !data.ok) throw new Error(data.error || "Approval failed");
+          setSaveStatus("saved", "Phase 2 approved & saved");
+          showApprovalBanner(data.approval);
+        } catch (err) {
+          setSaveStatus("error", "Approval failed");
+          console.error(err);
+        }
+      }
+    );
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (document.getElementById("modal-backdrop").classList.contains("open")) {
+      if (e.key === "Escape") closeModal();
+      return;
+    }
+    const tag = (e.target.tagName || "").toLowerCase();
+    const inInput = tag === "input" || tag === "textarea" || tag === "select";
+
+    if (e.key === "/" && !inInput) {
+      e.preventDefault();
+      searchInput.focus();
+      searchInput.select();
+      return;
+    }
+    if (e.key === "Escape" && inInput) {
+      e.target.blur();
+      return;
+    }
+    if (inInput) return;
+
+    const filtered = getFilteredRows();
+    const start = (state.page - 1) * PAGE_SIZE;
+    const pageRows = filtered.slice(start, start + PAGE_SIZE);
+    if (!pageRows.length) return;
+
+    if (e.key === "j" || e.key === "ArrowDown") {
+      e.preventDefault();
+      state.focusedIndex = Math.min(pageRows.length - 1, state.focusedIndex + 1);
+      renderTable();
+      document.querySelector("tr.kb-focused")?.scrollIntoView({ block: "nearest" });
+    } else if (e.key === "k" || e.key === "ArrowUp") {
+      e.preventDefault();
+      state.focusedIndex = Math.max(0, state.focusedIndex - 1);
+      renderTable();
+      document.querySelector("tr.kb-focused")?.scrollIntoView({ block: "nearest" });
+    } else if (e.key === "1" || e.key === "2" || e.key === "3") {
+      e.preventDefault();
+      const targetRow = pageRows[state.focusedIndex];
+      if (!targetRow) return;
+      applyDecisionOptimistic([targetRow.domain], e.key === "1" ? "KEEP" : e.key === "2" ? "REVIEW" : "DELETE");
+    }
+  });
+
+  async function init() {
+    try {
+      const resp = await fetch("/api/ledger");
+      const data = await resp.json();
+      if (!resp.ok) throw new Error(data.error || "Failed to load ledger");
+      if (data.profile_label) {
+        document.getElementById("profile-label").textContent = `${data.profile_label} · ledger.csv`;
+      }
+      state.rows = data.rows || [];
+      state.byDomain = new Map(state.rows.map((r) => [r.domain, r]));
+
+      const cats = Array.from(new Set(state.rows.map((r) => r.category).filter(Boolean))).sort();
+      const catSel = document.getElementById("category-filter");
+      for (const cat of cats) {
+        const opt = document.createElement("option");
+        opt.value = cat;
+        opt.textContent = cat;
+        catSel.appendChild(opt);
+      }
+
+      const srcs = Array.from(new Set(state.rows.flatMap((r) => (r.sources || "").split("|").filter(Boolean)))).sort();
+      const srcSel = document.getElementById("source-filter");
+      for (const src of srcs) {
+        const opt = document.createElement("option");
+        opt.value = src;
+        opt.textContent = src;
+        srcSel.appendChild(opt);
+      }
+
+      if (data.existing_approval) showApprovalBanner(data.existing_approval);
+      updateCounters();
+      renderTable();
+    } catch (err) {
+      setSaveStatus("error", "Failed to load ledger.csv");
+      document.getElementById("table-body").innerHTML =
+        `<tr><td colspan="5" class="empty-state">Error loading ledger: ${esc(err.message)}</td></tr>`;
+    }
+  }
+
+  init();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,23 @@
+service,domain,email_used,sources,category,last_activity,activity_count,decision,action_type,status,request_date,dpo_email,ticket_ref,followup_due_30d,verified_deleted_date,notes
+Berlin Gadgets,berlin-gadgets.de,alex+shop@example-mail.test,gmail,ecommerce,2020-09-19,3,DELETE,gdpr_email,audited,,,,,,"Inactive (>2 yrs, last 2020-09-19); email trail; mail:3; signals:order_receipt"
+Boutique Paris,boutique-paris.fr,alex+shop@example-mail.test,gmail,ecommerce,2021-06-15,4,DELETE,gdpr_email,audited,,,,,,"Inactive (>2 yrs, last 2021-06-15); email trail; mail:4; signals:order_receipt"
+Daily Digest,daily-digest-news.example,alex@example-mail.test,gmail,newsletter,2026-10-01,42,DELETE,unsubscribe_only,audited,,,,,,Marketing/newsletter sender (no login credentials); mail:42; signals:newsletter
+HelloSign,hellosign.com,alex@example-mail.test,1password|gmail,saas,2020-11-05,4,DELETE,both,audited,,,,,,"Inactive (>2 yrs, last 2020-11-05); saved login + email trail; mail:3; vault:1; signals:account_signup"
+Old Fitness App,old-fitness-app.example,alex@example-mail.test,1password|gmail,saas,2020-03-14,6,DELETE,both,audited,,,,,,"Inactive (>2 yrs, last 2020-03-14); saved login + email trail; mail:5; vault:1; signals:account_signup"
+Social Archive,flickr.com,alex@example-mail.test,1password,saas,2019-11-30,1,DELETE,self_service_delete,audited,,,,,,Inactive vault login (last 2019-11-30); vault:1
+Spanish Deals,madrid-ofertas.es,alex+shop@example-mail.test,1password,saas,2020-08-22,1,DELETE,self_service_delete,audited,,,,,,Inactive vault login (last 2020-08-22); vault:1
+Unused Forum,retro-forum.example,alex@example-mail.test,1password,saas,2019-05-10,1,DELETE,self_service_delete,audited,,,,,,Trashed vault login; inactive since 2019-05-10; vault:1
+Travel Rail Legacy,trainline.com,alex@example-mail.test,1password,travel,2021-07-12,1,DELETE,self_service_delete,audited,,,,,,Inactive vault login (last 2021-07-12); vault:1
+Cloud Notes,cloud-notes-trial.example,alex@example-mail.test,gmail,other,2025-04-02,2,REVIEW,none,audited,,,,,,Moderate recency (2025-04-02); confirm keep vs delete; mail:2; signals:account_signup
+LEGACY STREAMING BOX,tx:legacy-streaming-box,alex@example-mail.test,transactions,other,2021-04-10,4,REVIEW,none,audited,,,,,,Transaction merchant only (last 2021-04-10); tx:4
+Digitec,digitec.ch,alex+shop@example-mail.test,gmail,ecommerce,2025-11-20,7,KEEP,none,audited,,,,,,"Auto-protected: recent e-commerce / warranty (<2 yrs, 2025-11-20); mail:7; signals:order_receipt"
+Revolut,revolut.com,alex@example-mail.test,gmail,finance,2026-10-02,18,KEEP,none,audited,,,,,,Auto-protected: finance / banking / payments; mail:18; signals:transactional
+UBS Switzerland,ubs.com,alex@example-mail.test,gmail,finance,2026-11-15,24,KEEP,none,audited,,,,,,Auto-protected: finance / banking / payments; mail:24; signals:transactional
+Swiss Federal Portal,admin.ch,alex@example-mail.test,gmail,gov,2026-03-11,6,KEEP,none,audited,,,,,,Auto-protected: government / tax / public service; mail:6; signals:transactional
+SWICA,swica.ch,alex@example-mail.test,gmail,health,2026-09-18,12,KEEP,none,audited,,,,,,Auto-protected: health / insurance / medical; mail:12; signals:transactional
+Dropbox,dropbox.com,alex@example-mail.test,1password|gmail,infra,2026-11-01,10,KEEP,none,audited,,,,,,Auto-protected: explicit user perimeter; mail:9; vault:1; signals:transactional
+GitHub,github.com,alex@example-mail.test,1password|gmail,infra,2026-12-01,66,KEEP,none,audited,,,,,,Auto-protected: explicit user perimeter; mail:65; vault:1; signals:transactional
+Northstar Labs HR,northstar-labs.example,alex@example-mail.test,gmail,infra,2026-11-30,40,KEEP,none,audited,,,,,,Auto-protected: employer / legal entity; mail:40; signals:transactional
+Spotify,spotify.com,alex@example-mail.test,transactions,saas,2026-12-01,12,KEEP,none,audited,,,,,,"Auto-protected: recurring payment (12 tx, last 2026-12-01); tx:12"
+SBB,sbb.ch,alex@example-mail.test,transactions,travel,2026-11-12,9,KEEP,none,audited,,,,,,Auto-protected: core travel / transit; tx:9
+SWISS,swiss.com,alex@example-mail.test,gmail,travel,2026-07-04,11,KEEP,none,audited,,,,,,Auto-protected: core travel / transit; mail:11; signals:order_receipt
