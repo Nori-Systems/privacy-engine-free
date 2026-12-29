@@ -662,9 +662,10 @@
     .stepper { grid-template-columns: 1fr; }
     .container { padding-bottom: 104px; }
     .search-input, .filter-select, select.wave-select { font-size: 16px; min-height: 44px; }
-    .btn-primary, .btn-subtle, .theme-btn, .tab-btn, .seg-btn, .btn-bulk-keep, .btn-bulk-delete, .copy-chip, button.stat-chip {
+    .btn-primary, .btn-subtle, .theme-btn, .tab-btn, .seg-btn, .btn-bulk-keep, .btn-bulk-delete, .copy-chip, button.stat-chip, .portal-link-btn, .svc-domain-link {
       min-height: 44px;
     }
+    .portal-link-btn { padding: 8px 12px; }
   }
 </style>
 </head>
@@ -944,7 +945,7 @@
         btn.firstElementChild.textContent = "Copied to clipboard — paste in your AI chat";
         setTimeout(() => {
           btn.classList.remove("copied");
-          btn.firstElementChild.textContent = `Copy reply: "${label}"`;
+          btn.firstElementChild.textContent = `Copy reply: \u201c${label}\u201d`;
         }, 2000);
       } catch (_err) {
         window.prompt("Copy this prompt into your AI chat:", commandText);
@@ -1274,6 +1275,7 @@
       `<strong>${esc(approval.approved_count)}</strong> deletions approved ` +
       `(KEEP: ${esc(c.KEEP ?? 0)}, REVIEW: ${esc(c.REVIEW ?? 0)}, DELETE total: ${esc(c.DELETE ?? 0)}).`;
     banner.classList.add("visible");
+    updateCoach();
   }
 
   function openModal(title, desc, summaryHtml, confirmLabel, defaultCancel, onConfirm) {
