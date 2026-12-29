@@ -671,6 +671,38 @@
   .empty-state { text-align: center; color: var(--text-muted); }
   .empty-actions { display: inline-flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; justify-content: center; }
 
+  .pe-tooltip {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 100;
+    pointer-events: none;
+    max-width: 300px;
+    padding: 6px 9px;
+    border-radius: var(--radius);
+    background: #18181b;
+    color: #fafafa;
+    border: 1px solid #3f3f46;
+    box-shadow: var(--shadow-md);
+    font-family: var(--font-sans);
+    font-size: 11.5px;
+    font-weight: 500;
+    line-height: 1.4;
+    white-space: normal;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.1s ease;
+  }
+  [data-theme="dark"] .pe-tooltip {
+    background: #27272a;
+    color: #fafafa;
+    border-color: #52525b;
+  }
+  .pe-tooltip.visible {
+    opacity: 1;
+    visibility: visible;
+  }
+
   @media (min-width: 960px) {
     .topbar-inner { height: 44px; padding: 0 16px; flex-wrap: nowrap; }
     .coach-inner { height: 38px; padding: 0 16px; flex-wrap: nowrap; }
@@ -697,27 +729,27 @@
     <div class="brand">
       <h1>Privacy Engine</h1>
       <span class="brand-sep">/</span>
-      <span class="brand-sub" id="profile-label">Local Audit</span>
-      <span class="save-pill" id="save-pill"><span class="dot"></span><span id="save-text">Saved</span></span>
-      <button type="button" class="btn-subtle" id="undo-btn" disabled title="Undo last decision (z)">Undo</button>
+      <span class="brand-sub" id="profile-label" data-tip="Audited inbox profile and total discovered services.">Local Audit</span>
+      <span class="save-pill" id="save-pill" data-tip="Auto-saved locally on your computer — nothing leaves your machine."><span class="dot"></span><span id="save-text">Saved</span></span>
+      <button type="button" class="btn-subtle" id="undo-btn" disabled data-tip="Undo last decision (z or Cmd+Z) — restores your previous choice and queue position.">Undo</button>
     </div>
 
     <div class="top-right">
       <div class="stats-group" aria-live="polite">
-        <button type="button" class="stat-chip" data-jump-tab="keep" title="Protected Keep services">
+        <button type="button" class="stat-chip" data-jump-tab="keep" data-tip="Protected accounts — never contacted or deleted. Click to view.">
           <span class="ind keep"></span>Keep <strong id="stat-keep">0</strong>
         </button>
-        <button type="button" class="stat-chip" data-jump-tab="review" title="Uncertain services">
+        <button type="button" class="stat-chip" data-jump-tab="review" data-tip="On-hold accounts — parked to check later (zero emails sent). Click to view.">
           <span class="ind review"></span>Review <strong id="stat-review">0</strong>
         </button>
-        <button type="button" class="stat-chip" data-jump-tab="delete" title="Deletion queue">
+        <button type="button" class="stat-chip" data-jump-tab="delete" data-tip="Accounts marked for data deletion. Click to view.">
           <span class="ind delete"></span>Delete <strong id="stat-delete">0</strong>
         </button>
         <span style="display:none" id="stat-changed">0</span>
       </div>
 
-      <button type="button" class="btn-primary" id="approve-btn">Lock &amp; Approve</button>
-      <button type="button" class="theme-btn" id="theme-toggle">Light</button>
+      <button type="button" class="btn-primary" id="approve-btn" data-tip="Lock your Keep &amp; Delete choices before preparing requests. Zero emails are sent when locking.">Lock &amp; Approve</button>
+      <button type="button" class="theme-btn" id="theme-toggle" data-tip="Switch between Dark and Light monochrome theme.">Light</button>
     </div>
   </div>
 </header>
@@ -725,13 +757,13 @@
 <section class="coach-strip" id="next-step-coach" aria-label="Workflow status">
   <div class="coach-inner">
     <div class="stepper" id="lifecycle-stepper">
-      <span class="step-pill active" id="step-1">01 Triage</span>
+      <span class="step-pill active" id="step-1" data-tip="Step 1: Sort discovered accounts into Keep, Review (hold), or Delete.">01 Triage</span>
       <span class="step-sep">&mdash;</span>
-      <span class="step-pill" id="step-2">02 Lock</span>
+      <span class="step-pill" id="step-2" data-tip="Step 2: Lock approved deletions — Keep and Review accounts stay untouched.">02 Lock</span>
       <span class="step-sep">&mdash;</span>
-      <span class="step-pill" id="step-3">03 Send</span>
+      <span class="step-pill" id="step-3" data-tip="Step 3: Send paced erasure emails or generate drafts.">03 Send</span>
       <span class="step-sep">&mdash;</span>
-      <span class="step-pill" id="step-4">04 Verify</span>
+      <span class="step-pill" id="step-4" data-tip="Step 4: Catch 7-day confirmation links and verify deletion at Day 30.">04 Verify</span>
     </div>
     <div class="coach-msg">
       <h2 class="coach-title" id="coach-title">Loading...</h2>
@@ -744,40 +776,40 @@
 <main class="container">
   <div class="toolbar">
     <nav class="tabs" role="tablist" aria-label="Decision views">
-      <button type="button" class="tab-btn active" data-tab="queue" id="tab-btn-queue" role="tab" aria-selected="true">
+      <button type="button" class="tab-btn active" data-tab="queue" id="tab-btn-queue" role="tab" aria-selected="true" data-tip="Rapid triage queue — unchecked items. Click Keep, Review, or Delete and the next row snaps under your cursor.">
         Queue <span class="tab-count" id="tab-count-queue">0</span>
       </button>
-      <button type="button" class="tab-btn" data-tab="priority1" id="tab-btn-priority1" role="tab" aria-selected="false">
+      <button type="button" class="tab-btn" data-tab="priority1" id="tab-btn-priority1" role="tab" aria-selected="false" data-tip="Accounts saved in your password manager — review or close these logins first.">
         Saved Logins <span class="tab-count" id="tab-count-priority1">0</span>
       </button>
-      <button type="button" class="tab-btn" data-tab="review" role="tab" aria-selected="false">
+      <button type="button" class="tab-btn" data-tab="review" role="tab" aria-selected="false" data-tip="On hold — accounts you parked to check later. Excluded from deletion until you pick Keep or Delete.">
         Review <span class="tab-count" id="tab-count-review">0</span>
       </button>
-      <button type="button" class="tab-btn" data-tab="delete" role="tab" aria-selected="false">
+      <button type="button" class="tab-btn" data-tab="delete" role="tab" aria-selected="false" data-tip="All companies marked for personal data deletion.">
         Delete <span class="tab-count" id="tab-count-delete">0</span>
       </button>
-      <button type="button" class="tab-btn" data-tab="action" role="tab" aria-selected="false">
+      <button type="button" class="tab-btn" data-tab="action" role="tab" aria-selected="false" data-tip="Companies requiring a web portal form, confirmation link, or one-time code.">
         Portals <span class="tab-count" id="tab-count-action">0</span>
       </button>
-      <button type="button" class="tab-btn" data-tab="keep" role="tab" aria-selected="false">
+      <button type="button" class="tab-btn" data-tab="keep" role="tab" aria-selected="false" data-tip="Protected accounts you actively use — never contacted or deleted.">
         Keep <span class="tab-count" id="tab-count-keep">0</span>
       </button>
-      <button type="button" class="tab-btn" data-tab="all" role="tab" aria-selected="false">
+      <button type="button" class="tab-btn" data-tab="all" role="tab" aria-selected="false" data-tip="Complete list of every discovered service.">
         All <span class="tab-count" id="tab-count-all">0</span>
       </button>
     </nav>
 
     <div class="filters">
-      <input type="search" id="search-input" class="search-input" placeholder="Search (/)" aria-label="Search services" />
-      <select id="category-filter" class="filter-select" aria-label="Category">
+      <input type="search" id="search-input" class="search-input" placeholder="Search (/)" aria-label="Search services" data-tip="Filter by company, domain, category, or notes (press / to focus)." />
+      <select id="category-filter" class="filter-select" aria-label="Category" data-tip="Filter visible rows by service category.">
         <option value="">All categories</option>
       </select>
-      <select id="source-filter" class="filter-select" aria-label="Source">
+      <select id="source-filter" class="filter-select" aria-label="Source" data-tip="Filter by discovery source (mailbox, archive, or password vault).">
         <option value="">All sources</option>
       </select>
-      <button type="button" class="btn-subtle" id="clear-filters-btn" style="display:none">Reset</button>
-      <button type="button" class="btn-bulk-keep" id="bulk-keep-btn">Keep visible</button>
-      <button type="button" class="btn-bulk-delete" id="bulk-delete-btn">Delete visible</button>
+      <button type="button" class="btn-subtle" id="clear-filters-btn" style="display:none" data-tip="Clear active search and category filters.">Reset</button>
+      <button type="button" class="btn-bulk-keep" id="bulk-keep-btn" data-tip="Mark all currently listed rows in this view as Keep (asks for confirmation).">Keep visible</button>
+      <button type="button" class="btn-bulk-delete" id="bulk-delete-btn" data-tip="Mark all currently listed rows in this view as Delete (asks for confirmation).">Delete visible</button>
     </div>
   </div>
 
@@ -792,11 +824,11 @@
       </colgroup>
       <thead>
         <tr>
-          <th>Service</th>
-          <th>Category</th>
-          <th>Last Seen</th>
-          <th>Method</th>
-          <th class="col-dec">Decision</th>
+          <th data-tip="Company name and website domain (click domain to inspect the site in a new tab).">Service</th>
+          <th data-tip="Detected category (plus vault tag if saved in your password manager).">Category</th>
+          <th data-tip="Latest detected date and total email or record count.">Last Seen</th>
+          <th data-tip="How deletion works: direct privacy email, web portal, confirmation link, or skipped dead domain.">Method</th>
+          <th class="col-dec" data-tip="Keep = protect · Review = put on hold (no email sent) · Delete = request erasure.">Decision</th>
         </tr>
       </thead>
       <tbody id="table-body">
@@ -808,9 +840,9 @@
   <div class="pagination">
     <div id="page-info">0 of 0</div>
     <div class="page-btns">
-      <button type="button" class="btn-subtle" id="prev-page-btn">&larr; Prev</button>
+      <button type="button" class="btn-subtle" id="prev-page-btn" data-tip="Previous 100 services">&larr; Prev</button>
       <span id="page-num">1 / 1</span>
-      <button type="button" class="btn-subtle" id="next-page-btn">Next &rarr;</button>
+      <button type="button" class="btn-subtle" id="next-page-btn" data-tip="Next 100 services">Next &rarr;</button>
     </div>
   </div>
 </main>
@@ -841,6 +873,8 @@
   </div>
 </div>
 
+<div id="pe-tooltip" class="pe-tooltip" role="tooltip" aria-hidden="true"></div>
+
 <script>
 (() => {
   const PAGE_SIZE = 100;
@@ -869,6 +903,94 @@
     inflightSaves: 0,
     modalAction: null,
   };
+
+  const tipEl = document.getElementById("pe-tooltip");
+  let tipTimer = null;
+  let warmUntil = 0;
+  let activeTipTarget = null;
+
+  function hideTooltip() {
+    if (tipTimer) {
+      clearTimeout(tipTimer);
+      tipTimer = null;
+    }
+    activeTipTarget = null;
+    if (tipEl) {
+      tipEl.classList.remove("visible");
+      tipEl.setAttribute("aria-hidden", "true");
+    }
+  }
+
+  function showTooltip(el) {
+    if (!tipEl || !el || !document.contains(el)) return;
+    const text = el.dataset.tip;
+    if (!text) return;
+    tipEl.style.left = "0px";
+    tipEl.style.top = "0px";
+    tipEl.textContent = text;
+    tipEl.classList.add("visible");
+    tipEl.setAttribute("aria-hidden", "false");
+
+    const rect = el.getBoundingClientRect();
+    const tipRect = tipEl.getBoundingClientRect();
+    const margin = 8;
+    const gap = 7;
+
+    let top = rect.top - tipRect.height - gap;
+    if (top < margin) top = rect.bottom + gap;
+    if (top + tipRect.height > window.innerHeight - margin) {
+      top = Math.max(margin, window.innerHeight - tipRect.height - margin);
+    }
+
+    let left = rect.left + (rect.width - tipRect.width) / 2;
+    left = Math.max(margin, Math.min(window.innerWidth - tipRect.width - margin, left));
+
+    tipEl.style.top = `${Math.round(top)}px`;
+    tipEl.style.left = `${Math.round(left)}px`;
+    warmUntil = Date.now() + 450;
+  }
+
+  const isTouchOnly = window.matchMedia && window.matchMedia("(hover: none)").matches;
+  if (!isTouchOnly) {
+    document.addEventListener("mouseover", (e) => {
+      const el = e.target.closest("[data-tip]");
+      if (!el || !el.dataset.tip) {
+        hideTooltip();
+        return;
+      }
+      if (el === activeTipTarget) return;
+      if (tipTimer) clearTimeout(tipTimer);
+      activeTipTarget = el;
+      const delay = Date.now() < warmUntil ? 0 : 140;
+      tipTimer = setTimeout(() => {
+        tipTimer = null;
+        if (activeTipTarget === el) showTooltip(el);
+      }, delay);
+    });
+    document.addEventListener("mouseout", (e) => {
+      if (!activeTipTarget) return;
+      const rel = e.relatedTarget ? e.relatedTarget.closest("[data-tip]") : null;
+      if (!rel || rel !== activeTipTarget) {
+        if (tipTimer) {
+          clearTimeout(tipTimer);
+          tipTimer = null;
+        }
+        if (!rel) hideTooltip();
+      }
+    });
+    document.addEventListener("focusin", (e) => {
+      const el = e.target.closest("[data-tip]");
+      if (el && el.dataset.tip && el.matches && el.matches(":focus-visible")) {
+        activeTipTarget = el;
+        showTooltip(el);
+      }
+    });
+    document.addEventListener("focusout", hideTooltip);
+    document.addEventListener("mousedown", hideTooltip, true);
+    document.addEventListener("wheel", hideTooltip, { passive: true });
+    window.addEventListener("scroll", hideTooltip, true);
+    window.addEventListener("blur", hideTooltip);
+  }
 
   function syncThemeLabel() {
     const isDark = document.documentElement.dataset.theme === "dark";
@@ -1026,44 +1148,62 @@
   function renderMethodCell(row, extra) {
     const st = String(row.status || "").trim();
     const notes = String(row.notes || "");
-    const rawTip = [formatGuidance(notes), row.dpo_email].filter(Boolean).join(" · ");
+    const guidance = formatGuidance(notes);
     let sigHtml = "";
+    let tipSummary = "";
 
     if (st === "verified_deleted") {
       sigHtml = `<span class="sig sig-keep">&#10003; Deleted</span>`;
+      tipSummary = "Deletion confirmed from company reply.";
     } else if (st === "requested") {
       sigHtml = `<span class="sig">Sent ${esc(shortDate(row.request_date))}</span>`;
+      tipSummary = `Erasure request sent on ${shortDate(row.request_date)}. Awaiting reply.`;
     } else if (extra.deviceGuard) {
       sigHtml = `<span class="sig sig-warn">&#9888; Hardware</span>`;
+      tipSummary = "Smart-device / hardware warning — unlink your device before deleting this account.";
     } else if (st === "domain_dead" || /\b(?:dead|nxdomain|no mx)\b/i.test(notes)) {
       sigHtml = `<span class="sig sig-muted">Dead domain</span>`;
+      tipSummary = "Dead domain — no active mail server found, skipped automatically.";
     } else if (/parent|keep[- ]collision/i.test(notes)) {
       sigHtml = `<span class="sig sig-warn">Shared login</span>`;
+      tipSummary = "Blocked automatically — shares a corporate login with one of your Keep accounts.";
     } else if (extra.otps.length > 0) {
       sigHtml = `<span class="otp-badge">OTP ${esc(extra.otps[0])}</span>`;
+      tipSummary = `One-time verification code ${extra.otps[0]} ready to confirm erasure.`;
     } else if (/\botp\b|two.?factor|2fa/i.test(notes)) {
       sigHtml = `<span class="sig sig-warn">OTP required</span>`;
+      tipSummary = "Requires a one-time code or login to submit erasure.";
     } else if (/\bconfirm\b/i.test(notes) && extra.urls.length > 0) {
       sigHtml = `<span class="sig sig-warn">Confirm link</span>`;
+      tipSummary = "Requires clicking the email confirmation link to finalize deletion.";
     } else if (/\bid\b|identity|passport|art\.\s*12\(6\)/i.test(notes)) {
       sigHtml = `<span class="sig sig-warn">ID guard</span>`;
+      tipSummary = "Controller asked for extra ID — GDPR Art. 12(6) rebuttal applies.";
     } else if (extra.urls.length > 0) {
       sigHtml = "";
+      tipSummary = "Self-serve web privacy portal — click Portal to request or confirm deletion.";
     } else if (st === "needs_user_action") {
       sigHtml = `<span class="sig sig-warn">Manual step</span>`;
+      tipSummary = "Needs a manual sign-in or confirmation step.";
     } else if (row.action_type === "unsubscribe_only") {
       sigHtml = `<span class="sig sig-muted">Unsubscribe</span>`;
+      tipSummary = "Newsletter / marketing list — unsubscribe instead of full account deletion.";
     } else if (row.dpo_email) {
       sigHtml = `<span class="sig">${esc(row.dpo_email)}</span>`;
+      tipSummary = `Direct privacy / DPO address: ${row.dpo_email}`;
     } else {
       sigHtml = `<span class="sig sig-muted">${row.decision === "KEEP" ? "Protected" : "Auto email"}</span>`;
+      tipSummary = row.decision === "KEEP"
+        ? "Protected Keep account — excluded from deletion."
+        : "Privacy contact resolved automatically during queue preparation.";
     }
 
+    const tipText = [tipSummary, guidance && guidance !== tipSummary ? guidance : ""].filter(Boolean).join(" — ");
     const portalHtml = extra.urls.length > 0
-      ? `<a class="portal-link-btn" href="${esc(extra.urls[0])}" target="_blank" rel="noopener noreferrer">${isConfirmPathname(extra.urls[0]) ? "Confirm" : "Portal"} &#8599;</a>`
+      ? `<a class="portal-link-btn" href="${esc(extra.urls[0])}" target="_blank" rel="noopener noreferrer" data-tip="Open ${esc(extra.urls[0])} in a new tab to submit or confirm deletion.">${isConfirmPathname(extra.urls[0]) ? "Confirm" : "Portal"} &#8599;</a>`
       : "";
 
-    return { rawTip, innerHtml: `${sigHtml}${portalHtml}` };
+    return { tipText, innerHtml: `${sigHtml}${portalHtml}` };
   }
 
   function setSaveStatus(kind, text) {
@@ -1111,6 +1251,7 @@
     const btn = document.createElement("button");
     btn.type = "button";
     btn.className = "copy-chip";
+    btn.dataset.tip = "Click to copy this command, then paste into your AI chat.";
     btn.innerHTML = `<span>${esc(label)}</span> <code>${esc(commandText)}</code>`;
     btn.addEventListener("click", async () => {
       try {
@@ -1169,6 +1310,7 @@
         const b = document.createElement("button");
         b.type = "button";
         b.className = "btn-subtle";
+        b.dataset.tip = "View companies that need a portal click or confirmation link.";
         b.textContent = `Portals (${c.action})`;
         b.addEventListener("click", () => switchTab("action"));
         actionsEl.appendChild(b);
@@ -1190,6 +1332,7 @@
         const b = document.createElement("button");
         b.type = "button";
         b.className = "btn-subtle";
+        b.dataset.tip = "View companies that need a portal click or confirmation link.";
         b.textContent = `Portals (${c.action})`;
         b.addEventListener("click", () => switchTab("action"));
         actionsEl.appendChild(b);
@@ -1268,6 +1411,7 @@
   }
 
   function renderTable() {
+    hideTooltip();
     const clearBtn = document.getElementById("clear-filters-btn");
     clearBtn.style.display = (state.search || state.category || state.source) ? "" : "none";
 
@@ -1324,7 +1468,7 @@
       const focusedClass = idx === state.focusedIndex ? "kb-focused" : "";
       const title = cleanServiceName(r.service, r.domain);
       const domainHtml = isExternalDomain(r.domain)
-        ? `<a class="svc-domain-link" href="https://${esc(r.domain)}" target="_blank" rel="noopener noreferrer">${esc(r.domain)} &#8599;</a>`
+        ? `<a class="svc-domain-link" href="https://${esc(r.domain)}" target="_blank" rel="noopener noreferrer" data-tip="Open https://${esc(r.domain)} in a new tab to inspect what this site is.">${esc(r.domain)} &#8599;</a>`
         : `<span class="svc-domain">${esc(r.domain)}</span>`;
       const extra = extractRowLinks(r);
       const method = renderMethodCell(r, extra);
@@ -1335,7 +1479,7 @@
       return `
         <tr data-domain="${esc(r.domain)}" data-idx="${idx}" class="${focusedClass}">
           <td>
-            <div class="svc-cell" title="${esc(r.service)} (${esc(r.domain)})">
+            <div class="svc-cell" data-tip="${esc(r.service)} (${esc(r.domain)})${r.email_used ? ` · ${esc(r.email_used)}` : ""}">
               <span class="svc-name">${esc(title)}</span>
               ${domainHtml}
               ${showEmailPerRow && r.email_used ? `<span class="svc-alias">&middot; ${esc(r.email_used)}</span>` : ""}
@@ -1343,12 +1487,12 @@
           </td>
           <td class="cat-cell">${esc(r.category || "other")}${hasVault ? " &middot; vault" : ""}</td>
           <td class="activity-cell">${dStr !== "—" ? `${esc(dStr)} &middot; ` : ""}${evStr}</td>
-          <td title="${esc(method.rawTip)}"><div class="method-cell">${method.innerHtml}</div></td>
+          <td data-tip="${esc(method.tipText)}"><div class="method-cell">${method.innerHtml}</div></td>
           <td class="col-dec">
             <div class="seg-group" role="group" aria-label="Decision for ${esc(title)}">
-              <button type="button" class="seg-btn ${r.decision === "KEEP" ? "active-KEEP" : ""}" data-dec="KEEP">Keep</button>
-              <button type="button" class="seg-btn ${r.decision === "REVIEW" ? "active-REVIEW" : ""}" data-dec="REVIEW">Review</button>
-              <button type="button" class="seg-btn ${r.decision === "DELETE" ? "active-DELETE" : ""}" data-dec="DELETE">Delete</button>
+              <button type="button" class="seg-btn ${r.decision === "KEEP" ? "active-KEEP" : ""}" data-dec="KEEP" data-tip="Keep (1) — Protect this account. Never request deletion.">Keep</button>
+              <button type="button" class="seg-btn ${r.decision === "REVIEW" ? "active-REVIEW" : ""}" data-dec="REVIEW" data-tip="Put on hold (2) — Park in the Review tab to decide later. Zero emails are sent while on hold.">Review</button>
+              <button type="button" class="seg-btn ${r.decision === "DELETE" ? "active-DELETE" : ""}" data-dec="DELETE" data-tip="Delete (3) — Mark this company for data deletion once locked.">Delete</button>
             </div>
           </td>
         </tr>
@@ -1644,6 +1788,7 @@
   });
 
   document.addEventListener("keydown", (e) => {
+    hideTooltip();
     if (document.getElementById("modal-backdrop").classList.contains("open")) {
       if (e.key === "Escape") closeModal();
       return;
