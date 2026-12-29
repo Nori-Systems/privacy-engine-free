@@ -3,3 +3,7 @@ __pycache__/
 .DS_Store
 preflight.json
 phase2_approved.json
+
+preflight_report.json
+preflight.json
+phase2_approved.json

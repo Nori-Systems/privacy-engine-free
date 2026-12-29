@@ -1,30 +1,51 @@
 ---
 name: privacy-triage-ui
-description: "Local interactive triage UI & preflight detector for personal data erasure ledgers. Launches review_server.py strictly on 127.0.0.1 so users triage Keep / Review / Delete decisions with keyboard shortcuts (j/k/1/2/3) and lock phase2_approved.json before sending any deletion requests."
+description: "Open a visual Keep / Review / Delete board in your browser to sort old accounts before sending GDPR, Swiss nFADP, UK GDPR, or CCPA deletion requests. Includes a read-only setup check and sample account ledger."
 ---
 
-# Local Interactive Triage UI (`privacy-triage-ui`)
+# Privacy Triage UI (`privacy-triage-ui`)
 
-Never ask the user to edit a multi-hundred-row `ledger.csv` by hand, and never send erasure requests without an explicit human-locked `phase2_approved.json`.
+Let the user review every service holding their data in a clean visual browser board—and lock an explicit approval file (`phase2_approved.json`) before any deletion request is ever prepared or sent.
 
-> Open-source companion (1 of 6 skills) from **[Privacy Engine by Nori Systems GmbH](https://privacy.norisystems.com/?utm_source=github&utm_medium=skill_md)**. The full commercial pack adds automated read-only email/vault/transaction discovery, an evolving 58+ vendor erasure playbook DB (`vendor-playbooks.json`), KEEP-parent collision blocking, unattended paced SMTP/Bridge drip (`40/hr`), and Day-30 DPA enforcement.
+Never ask the user to edit a multi-hundred-row `ledger.csv` manually.
+
+> Open-source companion (`1 of 6 skills`) to **[Privacy Engine by Nori Systems GmbH](https://privacy.norisystems.com/?utm_source=github&utm_medium=skill_md)**. The full pack adds automated read-only email & vault discovery, a 58+ vendor erasure playbook DB, corporate-parent collision blocking, paced deletion delivery, and Day-30 follow-ups.
+
+## Use When
+
+- "Open a sample account review board so I can see how privacy triage works"
+- "Open my ledger.csv in the browser so I can pick what to keep and delete"
+- "Check what email clients or password exports are ready on my machine"
+- Reviewing accounts before sending GDPR, Swiss nFADP, UK GDPR, or CCPA erasure requests
+
+## Locate Bundled Scripts
+
+Resolve paths relative to this `SKILL.md` file's directory (`<SKILL_DIR>`), for example `.claude/skills/privacy-triage-ui`, `~/.claude/skills/privacy-triage-ui`, `~/.config/opencode/skills/privacy-triage-ui`, `~/.cursor/skills/privacy-triage-ui`, `~/.codex/skills/privacy-triage-ui`, `~/.agents/skills/privacy-triage-ui`, `~/.gemini/config/skills/privacy-triage-ui`, or the repository checkout itself.
 
 ## Procedure
 
-1. **(Optional) Check local mail & vault CLIs cleanly (read-only metadata probe):**
+1. **(Optional) Check local mail & vault readiness (read-only metadata probe):**
    ```bash
-   python3 scripts/preflight_detect.py --out preflight.json
+   python3 "<SKILL_DIR>/scripts/preflight_detect.py" --out preflight.json
    ```
-2. **Launch the zero-dependency local review server bound strictly to `127.0.0.1`:**
+   Summarize what tools and exports exist cleanly without reading private files.
+
+2. **Choose the ledger to display:**
+   - If the user's current folder contains `ledger.csv` (and `config.json`), use those paths.
+   - Otherwise, copy `<SKILL_DIR>/demo/ledger.csv` and `<SKILL_DIR>/demo/config.demo.json` into a working file or run directly against the bundled sample ledger so the user can test the workflow risk-free.
+
+3. **Launch the local browser review board:**
    ```bash
-   python3 scripts/review_server.py \
+   python3 "<SKILL_DIR>/scripts/review_server.py" \
      --port 8765 \
-     --ledger demo/ledger.csv \
-     --config demo/config.demo.json \
+     --ledger "<LEDGER_CSV>" \
+     --config "<CONFIG_JSON>" \
      --approval-file phase2_approved.json
    ```
-3. **Give the user `http://127.0.0.1:8765/` and keyboard shortcuts:**
-   - `j` / `k` (or arrow keys): navigate rows
-   - `1` = `KEEP`, `2` = `REVIEW`, `3` = `DELETE` (every action auto-saves atomically to `ledger.csv`)
-   - `/` focuses search; bulk filters mark visible slices
-4. **Hard Stop Gate:** Wait until the user clicks **Lock & Approve Phase 2** in the UI (writing `phase2_approved.json`) and confirms in chat before any outbound deletion workflow runs.
+   Open `http://localhost:8765/` in the user's browser (or share that clickable local link) and highlight the quick controls:
+   - Click **Keep**, **Review**, or **Delete** on any row (or press `j` / `k` to move and `1` / `2` / `3` to decide)
+   - Use `/` to search and bulk buttons to sort filtered rows cleanly
+   - Every decision saves automatically to `ledger.csv`
+
+4. **Human Approval Gate:**
+   Wait until the user clicks **Lock & Approve Phase 2** in the board (writing `phase2_approved.json`) and confirms in chat before moving on to any outbound workflow. Stop the background server once review is finished.

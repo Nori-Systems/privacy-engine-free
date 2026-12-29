@@ -1,0 +1,20 @@
+{
+  "name": "privacy-engine-free",
+  "owner": {
+    "name": "Nori Systems GmbH",
+    "email": "support@norisystems.com"
+  },
+  "metadata": {
+    "description": "Free MIT-licensed account review board skill for AI coding agents — companion to Privacy Engine."
+  },
+  "plugins": [
+    {
+      "name": "privacy-triage-ui",
+      "description": "Open a visual Keep / Review / Delete board in your browser to sort old accounts before sending GDPR, Swiss nFADP, UK GDPR, or CCPA deletion requests.",
+      "version": "1.1.0",
+      "source": "./skills/privacy-triage-ui",
+      "license": "MIT",
+      "homepage": "https://privacy.norisystems.com"
+    }
+  ]
+}

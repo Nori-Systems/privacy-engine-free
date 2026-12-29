@@ -1,58 +1,94 @@
-# Privacy Engine Free — Local `127.0.0.1` Account Triage & Preflight Skill
+# Privacy Triage UI
 
-**Inspect who holds your data safely on `127.0.0.1` before sending a single GDPR / Swiss nFADP / UK GDPR / CCPA deletion request.**
+Review which companies hold your personal data in a clean visual browser board—marking what to **Keep**, **Review**, or **Delete**—right inside **Claude Code**, **Cursor**, **OpenCode**, **Codex**, or **Antigravity**.
 
-This repository is the **MIT-licensed open-source companion** (1 of 6 skills) to **[Privacy Engine](https://privacy.norisystems.com/?utm_source=github&utm_medium=oss_readme)** by **Nori Systems GmbH** (`CHE-366.740.632`, Opfikon / Zürich, Switzerland).
+[![skills.sh](https://www.skills.sh/b/Nori-Systems/privacy-engine-free)](https://skills.sh/Nori-Systems/privacy-engine-free)
+![License: MIT](https://img.shields.io/badge/license-MIT-2D6A4F)
 
-- **100% stdlib Python 3.10+** — zero `pip` dependencies, zero telemetry, zero cloud calls
-- **Strictly `127.0.0.1`** — never exposes your ledger on LAN
-- **Atomic CSV updates & cross-process file locks** — keyboard triage (`j`/`k`/`1`/`2`/`3`) writes `ledger.csv` safely and locks `phase2_approved.json` before any outbound workflow starts
-- **Cross-agent native** — works with Claude Code, OpenCode, Cursor, Codex, and Antigravity (`agy`)
+`privacy-triage-ui` is the free, open-source companion skill (`1 of 6`) from **[Privacy Engine](https://privacy.norisystems.com/?utm_source=github&utm_medium=oss_readme)** by **Nori Systems GmbH**.
 
----
+![Privacy Triage Board preview](./assets/triage-board-preview.jpg)
 
-## Install the Skill
+## Installation
 
 ```bash
 npx skills add Nori-Systems/privacy-engine-free
 ```
 
-Or clone directly and try the bundled synthetic 22-service demo ledger:
+In **Claude Code**, you can also install via the native plugin marketplace:
+
+```text
+/plugin marketplace add Nori-Systems/privacy-engine-free
+/plugin install privacy-triage-ui@privacy-engine-free
+```
+
+## Usage
+
+Once installed, the skill triggers automatically when you ask your AI agent to review accounts or check your setup. You do not need to memorize terminal commands.
+
+**Examples:**
+
+```text
+Open a sample account review board so I can see how privacy triage works
+```
+
+```text
+Open my ledger.csv in the browser so I can pick what to keep and delete
+```
+
+```text
+Check which email tools and password-manager exports I have ready on this computer
+```
+
+**Use when:**
+
+- Sorting old accounts into **Keep**, **Review**, or **Delete** visually instead of editing a huge spreadsheet
+- Requiring a hard human approval click (**Lock & Approve**) before any GDPR, Swiss nFADP, UK GDPR, or CCPA request can leave your computer
+- Checking which local mail apps or vault exports are available without touching private email contents or secrets
+
+## Highlights
+
+- **Visual keyboard & mouse board** — `j` / `k` to browse, `1` Keep / `2` Review / `3` Delete, instant search, bulk filters, auto-save on every click
+- **Runs exclusively on your computer** — zero `pip` installs (stock Python `>= 3.10`), zero telemetry, zero cloud logins, never exposed on your local network
+- **Bundled sample data** — try every feature immediately on a synthetic 22-service ledger
+
+<details>
+<summary>Run standalone from terminal (optional, no AI agent required)</summary>
 
 ```bash
 git clone https://github.com/Nori-Systems/privacy-engine-free.git
 cd privacy-engine-free
 
-# 1. Probe local mail/vault CLIs & Proton Bridge ports (non-destructive)
-python3 scripts/preflight_detect.py
+# 1. Check local mail / vault readiness (read-only)
+python3 skills/privacy-triage-ui/scripts/preflight_detect.py
 
-# 2. Launch the 127.0.0.1 triage board with synthetic demo data
-python3 scripts/review_server.py \
+# 2. Open the visual triage board with bundled sample data
+python3 skills/privacy-triage-ui/scripts/review_server.py \
   --port 8765 \
-  --ledger demo/ledger.csv \
-  --config demo/config.demo.json \
+  --ledger skills/privacy-triage-ui/demo/ledger.csv \
+  --config skills/privacy-triage-ui/demo/config.demo.json \
   --approval-file phase2_approved.json
 ```
 
-Then open **`http://127.0.0.1:8765/`** in your browser.
+Then open **`http://localhost:8765/`** in your browser.
 
----
+</details>
 
-## Open-Source Companion vs. Full Privacy Engine (`v1.1`)
+## Free Skill vs. Full Privacy Engine
 
 | Capability | `privacy-engine-free` (MIT) | Full [Privacy Engine (`$49` once)](https://privacy.norisystems.com/?utm_source=github&utm_medium=oss_table) |
 | :--- | :---: | :---: |
-| Environment auto-detector (`preflight_detect.py`) | Yes | Yes |
-| Local `127.0.0.1` triage UI + `phase2_approved.json` gate (`review_server.py`) | Yes | Yes |
-| Read-only email discovery (`IMAP BODY.PEEK`, Gmail, Proton, `.mbox`/`.eml`) | — | Yes |
-| Metadata-only vault & bank/card CSV discovery (RAM-only PII scrubbing) | — | Yes |
-| **Evolving 58+ Vendor Erasure Playbook DB** (`DPO` email vs. `DSAR` portal vs. OTP) | — | Yes (free v1.x updates) |
-| **35+ Corporate Parent `KEEP`-Collision Blocker** (never email your bank's parent) | — | Yes |
-| Unattended paced drip (`40/hr`) + Proton Sieve / Gmail XML auto-filing | — | Yes |
-| Day-30 verification (`--quick 7d` OTP sweep, Art. 12(6) anti-ID rebuttals, DPA notices) | — | Yes |
+| Local mail & export readiness check | Yes | Yes |
+| Visual Keep / Review / Delete board + human approval gate | Yes | Yes |
+| Read-only discovery across Gmail, Proton Mail, IMAP & `.mbox` | — | Yes |
+| Safe metadata discovery across 1Password, ProtonPass & Bitwarden | — | Yes |
+| **58+ Vendor Erasure Playbook DB** (email vs. portal vs. OTP routes) | — | Yes |
+| **35+ Corporate Parent Guard** (never delete your bank's parent company) | — | Yes |
+| Auto-filing filters & paced batch delivery (`40/hr`, crash-safe) | — | Yes |
+| 7-day OTP sweep, ID-demand rebuttals & Day-30 DPA notices | — | Yes |
 
-Get the complete 6-skill pack, evolving playbook database, and macOS/Linux/Windows 1-line installers at **[privacy.norisystems.com](https://privacy.norisystems.com/?utm_source=github&utm_medium=oss_footer)**.
+Get the full 6-skill pack, evolving playbook database, and 1-line installers for macOS, Linux, and Windows at **[privacy.norisystems.com](https://privacy.norisystems.com/?utm_source=github&utm_medium=oss_footer)**.
 
----
+## License
 
-*Privacy Engine prepares statutory erasure templates for your review and is not legal advice. Published by Nori Systems GmbH (`CHE-366.740.632`), Opfikon / Zürich, Switzerland.*
+MIT — © [Nori Systems GmbH](https://privacy.norisystems.com/?utm_source=github&utm_medium=oss_license) (`CHE-366.740.632`), Opfikon / Zürich, Switzerland. Prepares requests for your review; not legal advice.
