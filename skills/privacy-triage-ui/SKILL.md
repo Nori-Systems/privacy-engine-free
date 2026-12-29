@@ -1,21 +1,51 @@
 ---
 name: privacy-triage-ui
-description: "Phase 1.5 local interactive triage UI. Auto-opens review_server.py in the user's browser so they never see raw CSV files, sorts Keep / Review / Delete with clicks or keyboard shortcuts (j/k/1/2/3), clicks privacy portals, and follows the built-in interactive next-step guide."
+description: "Open a visual Keep / Review / Delete board in your browser to sort old accounts before sending GDPR, Swiss nFADP, UK GDPR, or CCPA deletion requests. Includes a read-only setup check and sample account ledger."
 ---
 
-# Interactive Browser Review Board (`privacy-triage-ui`)
+# Privacy Triage UI (`privacy-triage-ui`)
 
-**Zero-CSV Hard Rule:** Never show raw `ledger.csv` to the user, link CSV files in your reply, or ask the user to edit a spreadsheet by hand. Always present the interactive HTML review board.
+Let the user review every service holding their data in an interactive HTML browser board—with clickable domains, guided next steps, and an explicit Lock & Approve button—before any deletion request is ever prepared or sent.
+
+**Zero-CSV Rule:** Never show raw `ledger.csv` or `.json` files to the user, or ask them to inspect or edit a CSV spreadsheet manually. Always auto-open the interactive review board in their browser.
+
+> Open-source companion (`1 of 6 skills`) to **[Privacy Engine by Nori Systems GmbH](https://privacy.norisystems.com/?utm_source=github&utm_medium=skill_md)**. The full pack adds automated read-only email & vault discovery, a 145+ vendor erasure playbook DB, 58+ corporate-parent collision guards, paced deletion delivery, and Day-30 follow-ups.
+
+## Use When
+
+- "Open a sample account review board so I can see how privacy triage works"
+- "Review which companies hold my data in my browser so I can pick what to keep and delete"
+- "Check what email clients or password exports are ready on my machine"
+- Reviewing accounts before sending GDPR, Swiss nFADP, UK GDPR, or CCPA erasure requests
+
+## Locate Bundled Scripts
+
+Resolve paths relative to this `SKILL.md` file's directory (`<SKILL_DIR>`), for example `.claude/skills/privacy-triage-ui`, `~/.claude/skills/privacy-triage-ui`, `~/.config/opencode/skills/privacy-triage-ui`, `~/.cursor/skills/privacy-triage-ui`, `~/.codex/skills/privacy-triage-ui`, `~/.agents/skills/privacy-triage-ui`, `~/.gemini/config/skills/privacy-triage-ui`, or the repository checkout itself.
 
 ## Procedure
-1. Launch the zero-dependency local review server in the background (it automatically opens the interactive HTML page in the user's browser and falls back to the next free port if `8765` is busy):
+
+1. **(Optional) Check local mail & vault readiness (read-only metadata probe):**
    ```bash
-   python3 "${CLAUDE_PLUGIN_ROOT:-$HOME/.local/share/privacy-engine}/scripts/review_server.py" --port 8765 --ledger ledger.csv --config config.json --approval-file phase2_approved.json
+   python3 "<SKILL_DIR>/scripts/preflight_detect.py" --out preflight.json
    ```
-   *(Pass `--no-open` ONLY in headless/automated test environments.)*
-2. Tell the user the interactive board is open in their browser (share the exact printed `http://...` URL so they can re-focus it anytime) and highlight what the page lets them do:
-   - **Stationary-Cursor `Queue` & `Undo` (`z`):** Click **`Keep`** (`1`), **`Review`** (`2` — puts on hold with zero emails sent), or **`Delete`** (`3`) and the next account snaps into the exact same spot under their cursor; press `z` (`Cmd+Z`) to undo anytime, or toggle Dark/Light monochrome mode.
-   - **Explicit Hover Tooltips & Next-Step Coach:** Hover any button, column, or 1–2 word method signal for plain-English context, and follow the built-in 4-step guide (**Triage -> Lock -> Send -> Verify**) with 1-click copy prompts.
-   - **Clickable Domains & Portals:** Click any company domain to verify what it is, and open self-serve portals or confirmation links from the **Portals** tab.
-   - **Auto-Save:** Every click saves automatically on their computer.
-3. **Hard Stop Gate:** Wait until the user clicks **Lock & Approve** in the board and replies (e.g., copying the next prompt from the interactive guide). Stop the background server only after Phase 2/3 no longer needs live review or leave it running if they are clicking portal links in Phase 2/3.
+   Summarize what tools and exports exist cleanly without reading private files.
+
+2. **Choose the audit file internally (never show raw CSV to the user):**
+   - If the user's current folder already contains a generated `ledger.csv` (and `config.json`), pass those paths internally.
+   - Otherwise, copy `<SKILL_DIR>/demo/ledger.csv` and `<SKILL_DIR>/demo/config.demo.json` into working files or pass them directly so the user can test the workflow risk-free.
+
+3. **Launch the auto-opening browser review board:**
+   ```bash
+   python3 "<SKILL_DIR>/scripts/review_server.py" \
+     --port 8765 \
+     --ledger "<LEDGER_CSV>" \
+     --config "<CONFIG_JSON>" \
+     --approval-file phase2_approved.json
+   ```
+   `review_server.py` **automatically opens** the interactive board in the user's default browser (and chooses the next free port if `8765` is busy; pass `--no-open` only in headless tests). Share the printed `http://...` URL in case they close the tab and highlight what they can do right inside the page:
+   - **Stationary-Cursor `Queue` & `Undo` (`z`):** Fixed `40px` monochrome rows (Dark/Light toggle) snap the next account directly under your cursor on every click (**`Keep`** `1` · **`Review`** `2` — puts on hold with zero emails sent · **`Delete`** `3` · `z`/`Cmd+Z` Undo · `j`/`k` move · `/` search)
+   - **Explicit Hover Tooltips & Next-Step Guide:** Hover any button, column header, or 1–2 word method signal for plain-English context, and follow the **4-Step Lifecycle Guide** & 1-click copy prompts at the top of the page
+   - **Clickable Domains & Portals:** Click any domain to inspect the site, or open **Portal ↗** / **Confirm ↗** links directly from the **Portals** tab; every decision saves automatically without editing any spreadsheet
+
+4. **Human Approval Gate:**
+   Wait until the user clicks **Lock & Approve** inside the browser board and copies their next-step confirmation back to chat before any outbound workflow. Stop the background server once review is finished.
