@@ -48,8 +48,8 @@ Check which email tools and password-manager exports I have ready on this comput
 
 ## Highlights
 
-- **Auto-opening interactive HTML board** — launches straight in your browser with a 4-step progress guide, clickable company domains, **Open Privacy Portal** buttons, and 1-click next-step copy prompts (you never look at raw CSV files)
-- **Visual keyboard & mouse triage** — `j` / `k` to browse, `1` Keep / `2` Review / `3` Delete, instant search, bulk filters, auto-save on every click
+- **Monochrome stationary-cursor `Queue` & `Undo` (`z`)** — fixed `40px` rows snap the next account directly under your cursor on every click (`1` Keep · `2` Review/hold · `3` Delete · `z` / `Cmd+Z` Undo), with Dark & Light monochrome modes
+- **Explicit hover tooltips & interactive guide** — hover any button, column, or 1–2 word method signal for plain-English context (`Review` puts on hold with zero emails sent), plus clickable domains, **Portal ↗** buttons, and 1-click next-step copy prompts (you never look at raw CSV files)
 - **Runs exclusively on your computer** — zero `pip` installs (stock Python `>= 3.10`), zero telemetry, zero cloud logins, never exposed on your local network
 - **Bundled sample data** — try every feature immediately on a synthetic 22-service showcase
 
