@@ -33,7 +33,7 @@ Open a sample account review board so I can see how privacy triage works
 ```
 
 ```text
-Open my ledger.csv in the browser so I can pick what to keep and delete
+Review my discovered accounts in an interactive browser board so I can pick what to keep and delete
 ```
 
 ```text
@@ -48,9 +48,10 @@ Check which email tools and password-manager exports I have ready on this comput
 
 ## Highlights
 
-- **Visual keyboard & mouse board** — `j` / `k` to browse, `1` Keep / `2` Review / `3` Delete, instant search, bulk filters, auto-save on every click
+- **Auto-opening interactive HTML board** — launches straight in your browser with a 4-step progress guide, clickable company domains, **Open Privacy Portal** buttons, and 1-click next-step copy prompts (you never look at raw CSV files)
+- **Visual keyboard & mouse triage** — `j` / `k` to browse, `1` Keep / `2` Review / `3` Delete, instant search, bulk filters, auto-save on every click
 - **Runs exclusively on your computer** — zero `pip` installs (stock Python `>= 3.10`), zero telemetry, zero cloud logins, never exposed on your local network
-- **Bundled sample data** — try every feature immediately on a synthetic 22-service ledger
+- **Bundled sample data** — try every feature immediately on a synthetic 22-service showcase
 
 <details>
 <summary>Run standalone from terminal (optional, no AI agent required)</summary>
@@ -62,7 +63,7 @@ cd privacy-engine-free
 # 1. Check local mail / vault readiness (read-only)
 python3 skills/privacy-triage-ui/scripts/preflight_detect.py
 
-# 2. Open the visual triage board with bundled sample data
+# 2. Auto-open the visual interactive review board with bundled sample data
 python3 skills/privacy-triage-ui/scripts/review_server.py \
   --port 8765 \
   --ledger skills/privacy-triage-ui/demo/ledger.csv \
@@ -70,7 +71,7 @@ python3 skills/privacy-triage-ui/scripts/review_server.py \
   --approval-file phase2_approved.json
 ```
 
-Then open **`http://localhost:8765/`** in your browser.
+Your browser opens automatically (pass `--no-open` to skip auto-launch).
 
 </details>
 
@@ -82,8 +83,8 @@ Then open **`http://localhost:8765/`** in your browser.
 | Visual Keep / Review / Delete board + human approval gate | Yes | Yes |
 | Read-only discovery across Gmail, Proton Mail, IMAP & `.mbox` | — | Yes |
 | Safe metadata discovery across 1Password, ProtonPass & Bitwarden | — | Yes |
-| **58+ Vendor Erasure Playbook DB** (email vs. portal vs. OTP routes) | — | Yes |
-| **35+ Corporate Parent Guard** (never delete your bank's parent company) | — | Yes |
+| **145+ Vendor Erasure Playbook DB** (email vs. portal vs. OTP routes) | — | Yes |
+| **58+ Corporate Parent Guard** (never delete your bank's parent company) | — | Yes |
 | Auto-filing filters & paced batch delivery (`40/hr`, crash-safe) | — | Yes |
 | 7-day OTP sweep, ID-demand rebuttals & Day-30 DPA notices | — | Yes |
 

@@ -11,15 +11,18 @@ from __future__ import annotations
 
 import argparse
 import csv
+import errno
 import json
+import os
 import sys
+import threading
+import webbrowser
 from datetime import datetime, timezone
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any
 from urllib.parse import urlparse
-import threading
 
 SCRIPTS_DIR = Path(__file__).resolve().parent
 if str(SCRIPTS_DIR) not in sys.path:
@@ -68,6 +71,81 @@ def compute_counts(rows: list[dict[str, str]]) -> dict[str, int]:
     return counts
 
 
+def compute_status_counts(rows: list[dict[str, str]]) -> dict[str, int]:
+    status_counts = {
+        "requested": 0,
+        "verified_deleted": 0,
+        "needs_user_action": 0,
+        "domain_dead": 0,
+        "refused_legal_retention": 0,
+        "overdue": 0,
+        "device_guard": 0,
+    }
+    for r in rows:
+        st = (r.get("status") or "").strip()
+        if st in status_counts:
+            status_counts[st] += 1
+        if "[DEVICE_GUARD]" in (r.get("notes") or ""):
+            status_counts["device_guard"] += 1
+    return status_counts
+
+
+def load_lifecycle_summary(workspace_dir: Path, rows: list[dict[str, str]]) -> dict[str, Any]:
+    queued_count = 0
+    queue_path = workspace_dir / "phase2" / "send_queue.json"
+    if queue_path.exists():
+        try:
+            qdata = json.loads(queue_path.read_text(encoding="utf-8"))
+            if isinstance(qdata, list):
+                queued_count = len(qdata)
+        except Exception:
+            queued_count = 0
+
+    quick_map: dict[str, dict[str, Any]] = {}
+    quick_path = workspace_dir / "phase3" / "quick_verifications.json"
+    if quick_path.exists():
+        try:
+            qitems = json.loads(quick_path.read_text(encoding="utf-8"))
+            if isinstance(qitems, list):
+                for item in qitems:
+                    if not isinstance(item, dict):
+                        continue
+                    dom = str(item.get("domain") or "").strip().lower()
+                    if not dom:
+                        continue
+                    urls = [
+                        str(u).strip()
+                        for u in (item.get("verification_urls") or [])
+                        if str(u).strip().startswith("https://")
+                    ]
+                    otps = [str(c).strip() for c in (item.get("otp_codes") or []) if str(c).strip()]
+                    quick_map[dom] = {
+                        "verification_urls": urls,
+                        "otp_codes": otps,
+                        "device_guard": bool(item.get("device_guard")),
+                    }
+        except Exception:
+            quick_map = {}
+
+    return {
+        "status_counts": compute_status_counts(rows),
+        "queued_count": queued_count,
+        "quick_verifications": quick_map,
+    }
+
+
+def open_browser_url(url: str, no_open: bool = False) -> bool:
+    if no_open or os.environ.get("PE_NO_BROWSER", "").strip() == "1":
+        return False
+    try:
+        timer = threading.Timer(0.25, lambda target_url: webbrowser.open(target_url, new=2), args=(url,))
+        timer.daemon = True
+        timer.start()
+        return True
+    except Exception:
+        return False
+
+
 class LedgerStore:
     """Thread-safe atomic reader/writer for ledger.csv and phase2_approved.json."""
 
@@ -98,6 +176,7 @@ class LedgerStore:
                 "rows": rows,
                 "counts": compute_counts(rows),
                 "existing_approval": existing_approval,
+                "lifecycle": load_lifecycle_summary(self.ledger_path.parent, rows),
             }
 
     def apply_updates(self, updates: list[dict[str, Any]]) -> dict[str, Any]:
@@ -287,6 +366,7 @@ def main() -> None:
     parser.add_argument("--approval-file", type=Path, default=Path("phase2_approved.json"), help="Path to phase2_approved.json")
     parser.add_argument("--config", type=Path, default=Path("config.json"), help="Optional config.json for profile header label")
     parser.add_argument("--html", type=Path, default=DEFAULT_HTML, help="Path to review.html")
+    parser.add_argument("--no-open", action="store_true", help="Do not auto-open the review board in the browser")
     args = parser.parse_args()
 
     cfg = load_config(args.config)
@@ -294,8 +374,25 @@ def main() -> None:
     profile_label = ", ".join(emails[:2]) if emails else "Local Privacy Audit"
 
     store = LedgerStore(args.ledger.resolve(), args.approval_file.resolve(), profile_label=profile_label)
-    server = ThreadingHTTPServer(("127.0.0.1", args.port), make_handler(store, args.html.resolve()))
-    print(f"Privacy Engine Review UI listening on http://127.0.0.1:{args.port}/ (ledger: {store.ledger_path})")
+    handler_cls = make_handler(store, args.html.resolve())
+    bound_port = args.port
+    server: ThreadingHTTPServer | None = None
+    for candidate_port in range(args.port, args.port + 21):
+        try:
+            server = ThreadingHTTPServer(("127.0.0.1", candidate_port), handler_cls)
+            bound_port = candidate_port
+            break
+        except OSError as exc:
+            if exc.errno != errno.EADDRINUSE:
+                raise
+    if server is None:
+        print(f"ERROR: ports {args.port}-{args.port + 20} are all in use on 127.0.0.1; pass --port <free_port>.", file=sys.stderr)
+        raise SystemExit(2)
+    url = f"http://127.0.0.1:{bound_port}/"
+    if bound_port != args.port:
+        print(f"Port {args.port} already in use; opened interactive board on {url}")
+    print(f"Privacy Engine interactive review board ready at {url}")
+    open_browser_url(url, no_open=args.no_open)
     try:
         server.serve_forever()
     except KeyboardInterrupt:

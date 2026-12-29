@@ -5,16 +5,16 @@ description: "Open a visual Keep / Review / Delete board in your browser to sort
 
 # Privacy Triage UI (`privacy-triage-ui`)
 
-Let the user review every service holding their data in a clean visual browser board—and lock an explicit approval file (`phase2_approved.json`) before any deletion request is ever prepared or sent.
+Let the user review every service holding their data in an interactive HTML browser board—with clickable domains, guided next steps, and an explicit Lock & Approve button—before any deletion request is ever prepared or sent.
 
-Never ask the user to edit a multi-hundred-row `ledger.csv` manually.
+**Zero-CSV Rule:** Never show raw `ledger.csv` or `.json` files to the user, or ask them to inspect or edit a CSV spreadsheet manually. Always auto-open the interactive review board in their browser.
 
-> Open-source companion (`1 of 6 skills`) to **[Privacy Engine by Nori Systems GmbH](https://privacy.norisystems.com/?utm_source=github&utm_medium=skill_md)**. The full pack adds automated read-only email & vault discovery, a 58+ vendor erasure playbook DB, corporate-parent collision blocking, paced deletion delivery, and Day-30 follow-ups.
+> Open-source companion (`1 of 6 skills`) to **[Privacy Engine by Nori Systems GmbH](https://privacy.norisystems.com/?utm_source=github&utm_medium=skill_md)**. The full pack adds automated read-only email & vault discovery, a 145+ vendor erasure playbook DB, 58+ corporate-parent collision guards, paced deletion delivery, and Day-30 follow-ups.
 
 ## Use When
 
 - "Open a sample account review board so I can see how privacy triage works"
-- "Open my ledger.csv in the browser so I can pick what to keep and delete"
+- "Review which companies hold my data in my browser so I can pick what to keep and delete"
 - "Check what email clients or password exports are ready on my machine"
 - Reviewing accounts before sending GDPR, Swiss nFADP, UK GDPR, or CCPA erasure requests
 
@@ -30,11 +30,11 @@ Resolve paths relative to this `SKILL.md` file's directory (`<SKILL_DIR>`), for 
    ```
    Summarize what tools and exports exist cleanly without reading private files.
 
-2. **Choose the ledger to display:**
-   - If the user's current folder contains `ledger.csv` (and `config.json`), use those paths.
-   - Otherwise, copy `<SKILL_DIR>/demo/ledger.csv` and `<SKILL_DIR>/demo/config.demo.json` into a working file or run directly against the bundled sample ledger so the user can test the workflow risk-free.
+2. **Choose the audit file internally (never show raw CSV to the user):**
+   - If the user's current folder already contains a generated `ledger.csv` (and `config.json`), pass those paths internally.
+   - Otherwise, copy `<SKILL_DIR>/demo/ledger.csv` and `<SKILL_DIR>/demo/config.demo.json` into working files or pass them directly so the user can test the workflow risk-free.
 
-3. **Launch the local browser review board:**
+3. **Launch the auto-opening browser review board:**
    ```bash
    python3 "<SKILL_DIR>/scripts/review_server.py" \
      --port 8765 \
@@ -42,10 +42,10 @@ Resolve paths relative to this `SKILL.md` file's directory (`<SKILL_DIR>`), for 
      --config "<CONFIG_JSON>" \
      --approval-file phase2_approved.json
    ```
-   Open `http://localhost:8765/` in the user's browser (or share that clickable local link) and highlight the quick controls:
-   - Click **Keep**, **Review**, or **Delete** on any row (or press `j` / `k` to move and `1` / `2` / `3` to decide)
-   - Use `/` to search and bulk buttons to sort filtered rows cleanly
-   - Every decision saves automatically to `ledger.csv`
+   `review_server.py` **automatically opens** the interactive board in the user's default browser (and chooses the next free port if `8765` is busy; pass `--no-open` only in headless tests). Share the printed `http://...` URL in case they close the tab and highlight what they can do right inside the page:
+   - Follow the **4-Step Lifecycle Guide** & 1-click copy prompts at the top of the page
+   - Click any domain to inspect the site, or click **Keep**, **Review**, or **Delete** (`j`/`k` + `1`/`2`/`3`, `/` to search)
+   - Every decision saves automatically without editing any spreadsheet
 
 4. **Human Approval Gate:**
-   Wait until the user clicks **Lock & Approve Phase 2** in the board (writing `phase2_approved.json`) and confirms in chat before moving on to any outbound workflow. Stop the background server once review is finished.
+   Wait until the user clicks **Lock & Approve** inside the browser board and copies their next-step confirmation back to chat before any outbound workflow. Stop the background server once review is finished.

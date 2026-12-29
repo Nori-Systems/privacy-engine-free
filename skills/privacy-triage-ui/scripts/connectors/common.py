@@ -111,6 +111,7 @@ DEFAULT_DOMAIN_ALIASES: dict[str, str] = {
     "hotmail.fr": "microsoft.com",
     "office.com": "microsoft.com",
     "office365.com": "microsoft.com",
+    "microsoftonline.com": "microsoft.com",
     # Meta
     "fb.com": "facebook.com",
     "facebookmail.com": "facebook.com",
@@ -144,16 +145,22 @@ DEFAULT_DOMAIN_ALIASES: dict[str, str] = {
     "lufthansa-group.com": "lufthansa.com",
     "booking-lufthansa.com": "lufthansa.com",
     "milesandmore.com": "miles-and-more.com",
+    "swisscom.com": "swisscom.ch",
+    "notif-colissimo-laposte.info": "laposte.fr",
+    "colissimo.fr": "laposte.fr",
 }
 
 PERSONAL_EMAIL_PROVIDERS = {
     "gmail.com", "googlemail.com", "hotmail.com", "hotmail.fr", "outlook.com",
+    "outlook.fr", "outlook.de", "outlook.es", "outlook.co.uk",
     "live.com", "msn.com", "yahoo.com", "yahoo.fr", "yahoo.co.uk", "ymail.com",
     "icloud.com", "me.com", "mac.com", "protonmail.com", "protonmail.ch",
     "proton.me", "pm.me", "gmx.ch", "gmx.de", "gmx.net", "gmx.com", "web.de",
     "bluewin.ch", "hispeed.ch", "sunrise.ch", "swissonline.ch", "orange.fr",
     "wanadoo.fr", "free.fr", "sfr.fr", "laposte.net", "aol.com", "mail.com",
     "fastmail.com", "tutanota.com", "tuta.io", "hey.com", "zohomail.com",
+    "wp.pl", "o2.pl", "onet.pl", "interia.pl", "tlen.pl",
+    "googlegroups.com", "groups.google.com", "yahoogroups.com",
 }
 
 LEAK_PATTERNS: list[tuple[re.Pattern[str], str]] = [
@@ -238,6 +245,22 @@ def extract_root_domain(raw: str, custom_aliases: dict[str, str] | None = None) 
     return aliases.get(root, root)
 
 
+_LOCALIZED_MONTHS: dict[str, int] = {
+    "jan": 1, "janv": 1, "janvier": 1, "january": 1, "januar": 1, "ene": 1, "enero": 1,
+    "feb": 2, "fev": 2, "fevr": 2, "fevrier": 2, "february": 2, "februar": 2, "febrero": 2,
+    "mar": 3, "mars": 3, "march": 3, "marz": 3, "maerz": 3, "marzo": 3,
+    "apr": 4, "avr": 4, "avril": 4, "april": 4, "abr": 4, "abril": 4,
+    "may": 5, "mai": 5, "mayo": 5,
+    "jun": 6, "juin": 6, "june": 6, "juni": 6, "junio": 6,
+    "jul": 7, "juil": 7, "juillet": 7, "july": 7, "juli": 7, "julio": 7,
+    "aug": 8, "aou": 8, "aout": 8, "august": 8, "ago": 8, "agosto": 8,
+    "sep": 9, "sept": 9, "septembre": 9, "september": 9, "septiembre": 9, "set": 9,
+    "oct": 10, "octobre": 10, "okt": 10, "oktober": 10, "october": 10, "octubre": 10,
+    "nov": 11, "novembre": 11, "november": 11, "noviembre": 11,
+    "dec": 12, "decembre": 12, "dez": 12, "dezember": 12, "december": 12, "diciembre": 12,
+}
+
+
 def parse_date(val: Any) -> date | None:
     """Parse YYYY-MM-DD, ISO timestamps, RFC 2822 dates, DD.MM.YYYY, or unix timestamps."""
     if val is None or val == "":
@@ -258,7 +281,7 @@ def parse_date(val: Any) -> date | None:
     if re.fullmatch(r"\d{10,13}", s):
         return parse_date(int(s))
 
-    m = re.match(r"^(\d{4})-(\d{2})-(\d{2})", s)
+    m = re.match(r"^(\d{4})[-/](\d{2})[-/](\d{2})", s)
     if m:
         try:
             return date(int(m.group(1)), int(m.group(2)), int(m.group(3)))
@@ -278,6 +301,27 @@ def parse_date(val: Any) -> date | None:
             return dt_obj.date()
     except Exception:
         pass
+
+    ascii_low = normalize_ascii(s).lower()
+    # Day Month Year (e.g. "mar. 3 août 2027 10:35", "24 déc. 2026", "12. März 2025")
+    m_dmy = re.search(r"(?:^|[\s,])(\d{1,2})\.?\s+([a-z]{3,12})\.?\s+(\d{4})\b", ascii_low)
+    if m_dmy:
+        month_num = _LOCALIZED_MONTHS.get(m_dmy.group(2))
+        if month_num:
+            try:
+                return date(int(m_dmy.group(3)), month_num, int(m_dmy.group(1)))
+            except ValueError:
+                return None
+
+    # Month Day[,] Year (e.g. "Dec 24, 2026", "févr. 14 2025")
+    m_mdy = re.search(r"(?:^|[\s,])([a-z]{3,12})\.?\s+(\d{1,2})(?:st|nd|rd|th)?,?\s+(\d{4})\b", ascii_low)
+    if m_mdy:
+        month_num = _LOCALIZED_MONTHS.get(m_mdy.group(1))
+        if month_num:
+            try:
+                return date(int(m_mdy.group(3)), month_num, int(m_mdy.group(2)))
+            except ValueError:
+                return None
     return None
 
 

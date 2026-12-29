@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Privacy Engine — Local Ledger Review</title>
+<title>Privacy Engine — Personal Data Review Board</title>
 <style>
   :root {
     --bg: #f6f2ea;
@@ -138,7 +138,8 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    padding: 4px 10px;
+    min-height: 36px;
+    padding: 4px 11px;
     border-radius: 999px;
     font-size: 12px;
     font-weight: 600;
@@ -147,6 +148,8 @@
     color: var(--text);
     border: 1px solid var(--border);
   }
+  button.stat-chip { cursor: pointer; }
+  button.stat-chip:hover { filter: brightness(0.96); }
   .stat-chip.keep { background: var(--keep-bg); color: var(--keep-text); border-color: var(--keep-border); }
   .stat-chip.review { background: var(--review-bg); color: var(--review-text); border-color: var(--review-border); }
   .stat-chip.delete { background: var(--delete-bg); color: var(--delete-text); border-color: var(--delete-border); }
@@ -184,6 +187,10 @@
     font-size: 13px;
     font-weight: 600;
     cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    text-decoration: none;
   }
   .theme-btn:hover, .btn-subtle:hover { background: var(--surface-subtle); }
 
@@ -208,9 +215,12 @@
     font-weight: 700;
     cursor: pointer;
     box-shadow: var(--shadow-sm);
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
   }
   .btn-primary:hover { background: var(--primary-hover); }
-  .btn-primary:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible {
+  .btn-primary:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible {
     outline: 2px solid var(--focus-ring);
     outline-offset: 2px;
   }
@@ -220,7 +230,7 @@
     background: var(--keep-bg);
     border-bottom: 1px solid var(--keep-border);
     color: var(--keep-text);
-    padding: 12px 20px;
+    padding: 10px 20px;
   }
   .approval-banner.visible { display: block; }
   .approval-banner-inner {
@@ -231,7 +241,7 @@
     justify-content: space-between;
     gap: 16px;
     flex-wrap: wrap;
-    font-size: 14px;
+    font-size: 13.5px;
   }
 
   .container {
@@ -240,26 +250,121 @@
     padding: 16px 20px 88px;
   }
 
+  /* Interactive Next-Step Coach */
+  .coach-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px 18px;
+    margin-bottom: 16px;
+    box-shadow: var(--shadow-sm);
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .stepper {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .step-pill {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 10px;
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    background: var(--surface-subtle);
+    color: var(--text-muted);
+    font-size: 12.5px;
+    font-weight: 600;
+  }
+  .step-pill.done {
+    background: var(--keep-bg);
+    border-color: var(--keep-border);
+    color: var(--keep-text);
+  }
+  .step-pill.active {
+    background: var(--surface);
+    border: 2px solid var(--primary);
+    color: var(--text);
+  }
+  .step-num {
+    width: 22px;
+    height: 22px;
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 700;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    background: var(--border);
+    color: var(--text);
+    flex-shrink: 0;
+  }
+  .step-pill.done .step-num, .step-pill.active .step-num {
+    background: var(--primary);
+    color: var(--primary-text);
+  }
+  .coach-body {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .coach-text { flex: 1; min-width: 260px; }
+  .coach-title { margin: 0 0 3px; font-size: 15px; font-weight: 700; color: var(--text); }
+  .coach-desc { margin: 0; font-size: 13px; color: var(--text-muted); }
+  .coach-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .copy-chip {
+    min-height: 40px;
+    padding: 6px 12px;
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    background: var(--surface-subtle);
+    color: var(--text);
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .copy-chip:hover { border-color: var(--primary); background: var(--keep-bg); color: var(--keep-text); }
+  .copy-chip.copied { border-color: var(--keep-border); background: var(--keep-bg); color: var(--keep-text); }
+  .copy-chip code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 11.5px;
+    color: var(--text-faint);
+  }
+
   .tabs {
     display: flex;
-    gap: 8px;
+    gap: 6px;
     border-bottom: 1px solid var(--border);
     margin-bottom: 14px;
     flex-wrap: wrap;
   }
   .tab-btn {
     min-height: 40px;
-    padding: 8px 14px;
+    padding: 8px 13px;
     border: none;
     border-bottom: 3px solid transparent;
     background: transparent;
     color: var(--text-muted);
-    font-size: 14px;
+    font-size: 13.5px;
     font-weight: 600;
     cursor: pointer;
     display: inline-flex;
     align-items: center;
-    gap: 8px;
+    gap: 7px;
   }
   .tab-btn:hover { color: var(--text); }
   .tab-btn.active { color: var(--text); border-bottom-color: var(--primary); }
@@ -354,6 +459,17 @@
   }
   td { padding: 10px 12px; vertical-align: middle; }
   .svc-name { font-weight: 600; color: var(--text); display: block; }
+  .svc-domain-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 12px;
+    color: var(--primary);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+  .svc-domain-link:hover { color: var(--primary-hover); }
   .svc-domain {
     font-size: 12px;
     color: var(--text-muted);
@@ -383,16 +499,58 @@
     color: var(--text-muted);
     pointer-events: none;
   }
+  .status-pill {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 999px;
+    pointer-events: none;
+    margin-bottom: 4px;
+  }
+  .status-pill.deleted { background: var(--keep-bg); color: var(--keep-text); }
+  .status-pill.requested { background: var(--surface-subtle); color: var(--text-muted); border: 1px solid var(--border); }
+  .status-pill.action { background: var(--review-bg); color: var(--review-text); }
+  .status-pill.dead { background: var(--surface-subtle); color: var(--text-faint); }
+
+  .portal-links { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+  .portal-link-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 10px;
+    min-height: 30px;
+    border-radius: 6px;
+    background: var(--keep-bg);
+    border: 1px solid var(--keep-border);
+    color: var(--keep-text);
+    font-size: 12px;
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .portal-link-btn:hover { background: var(--primary); color: var(--primary-text); }
+  .otp-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 8px;
+    border-radius: 6px;
+    background: var(--review-bg);
+    border: 1px solid var(--review-border);
+    color: var(--review-text);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 12px;
+    font-weight: 700;
+  }
 
   .activity-cell { white-space: nowrap; font-size: 13px; font-variant-numeric: tabular-nums; }
   .activity-count { font-size: 11.5px; color: var(--text-faint); display: block; }
-  .notes-cell { font-size: 12.5px; color: var(--text-muted); max-width: 320px; }
+  .notes-cell { font-size: 12.5px; color: var(--text-muted); max-width: 340px; }
   .action-label {
     font-size: 11px;
     font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
     color: var(--text-faint);
     display: block;
-    margin-top: 2px;
+    margin-top: 3px;
   }
 
   .seg-group {
@@ -497,10 +655,14 @@
   .modal-actions { display: flex; justify-content: flex-end; gap: 12px; }
   .empty-state { text-align: center; padding: 40px 20px; color: var(--text-muted); }
 
+  @media (max-width: 900px) {
+    .stepper { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
   @media (max-width: 640px) {
+    .stepper { grid-template-columns: 1fr; }
     .container { padding-bottom: 104px; }
     .search-input, .filter-select, select.wave-select { font-size: 16px; min-height: 44px; }
-    .btn-primary, .btn-subtle, .theme-btn, .tab-btn, .seg-btn, .btn-bulk-keep, .btn-bulk-delete {
+    .btn-primary, .btn-subtle, .theme-btn, .tab-btn, .seg-btn, .btn-bulk-keep, .btn-bulk-delete, .copy-chip, button.stat-chip {
       min-height: 44px;
     }
   }
@@ -512,25 +674,25 @@
   <div class="topbar-inner">
     <div class="topbar-row">
       <div class="brand">
-        <h1>Privacy Engine &middot; Local Ledger Review</h1>
-        <span class="brand-sub" id="profile-label">Local Audit &middot; ledger.csv</span>
+        <h1>Privacy Engine &middot; Personal Data Review</h1>
+        <span class="brand-sub" id="profile-label">Local Audit</span>
       </div>
 
       <div class="stats-group" aria-live="polite">
-        <span class="stat-chip keep">KEEP: <strong id="stat-keep">0</strong></span>
-        <span class="stat-chip review">REVIEW: <strong id="stat-review">0</strong></span>
-        <span class="stat-chip delete">DELETE: <strong id="stat-delete">0</strong></span>
+        <button type="button" class="stat-chip keep" data-jump-tab="keep" title="Show Protected Keep services">KEEP: <strong id="stat-keep">0</strong></button>
+        <button type="button" class="stat-chip review" data-jump-tab="review" title="Show Services needing review">REVIEW: <strong id="stat-review">0</strong></button>
+        <button type="button" class="stat-chip delete" data-jump-tab="delete" title="Show Services marked for deletion">DELETE: <strong id="stat-delete">0</strong></button>
         <span class="stat-chip changed">Changed: <strong id="stat-changed">0</strong></span>
-        <span class="save-pill" id="save-pill"><span class="dot"></span><span id="save-text">Saved to ledger.csv</span></span>
+        <span class="save-pill" id="save-pill"><span class="dot"></span><span id="save-text">All changes saved</span></span>
       </div>
 
       <div class="cta-cluster">
         <button type="button" class="theme-btn" id="theme-toggle">Theme</button>
-        <select id="wave-select" class="wave-select" aria-label="Phase 2 execution wave mode">
-          <option value="wave1_only">Wave 1 only (Priority 1 saved logins)</option>
-          <option value="all_waves">All approved DELETEs in waves</option>
+        <select id="wave-select" class="wave-select" aria-label="Erasure batch mode">
+          <option value="wave1_only">Wave 1 only (saved logins first)</option>
+          <option value="all_waves">All approved deletions in waves</option>
         </select>
-        <button type="button" class="btn-primary" id="approve-btn">Lock &amp; Approve Phase 2</button>
+        <button type="button" class="btn-primary" id="approve-btn">Lock &amp; Approve</button>
       </div>
     </div>
   </div>
@@ -539,14 +701,30 @@
 <section class="approval-banner" id="approval-banner" role="status">
   <div class="approval-banner-inner">
     <div id="approval-banner-text"></div>
-    <strong>Next step: return to your AI agent and confirm Phase 2 DPO resolution.</strong>
+    <strong>Next step is highlighted in your interactive guide below.</strong>
   </div>
 </section>
 
 <main class="container">
+  <section class="coach-card" id="next-step-coach" aria-label="Interactive workflow guide">
+    <div class="stepper" id="lifecycle-stepper">
+      <div class="step-pill active" id="step-1"><span class="step-num">1</span><span>Review Services</span></div>
+      <div class="step-pill" id="step-2"><span class="step-num">2</span><span>Lock Decisions</span></div>
+      <div class="step-pill" id="step-3"><span class="step-num">3</span><span>Prepare &amp; Send Requests</span></div>
+      <div class="step-pill" id="step-4"><span class="step-num">4</span><span>Confirm Deletions</span></div>
+    </div>
+    <div class="coach-body">
+      <div class="coach-text">
+        <h2 class="coach-title" id="coach-title">Loading your discovered services...</h2>
+        <p class="coach-desc" id="coach-desc">Wait one second while Privacy Engine prepares your interactive checklist.</p>
+      </div>
+      <div class="coach-actions" id="coach-actions"></div>
+    </div>
+  </section>
+
   <nav class="tabs" role="tablist" aria-label="Decision views">
-    <button type="button" class="tab-btn active" data-tab="priority1" role="tab" aria-selected="true">
-      Priority 1: Saved Logins <span class="tab-count" id="tab-count-priority1">0</span>
+    <button type="button" class="tab-btn active" data-tab="priority1" id="tab-btn-priority1" role="tab" aria-selected="true">
+      Saved Logins <span class="tab-count" id="tab-count-priority1">0</span>
     </button>
     <button type="button" class="tab-btn" data-tab="review" role="tab" aria-selected="false">
       Needs Review <span class="tab-count" id="tab-count-review">0</span>
@@ -554,14 +732,20 @@
     <button type="button" class="tab-btn" data-tab="delete" role="tab" aria-selected="false">
       All Delete <span class="tab-count" id="tab-count-delete">0</span>
     </button>
+    <button type="button" class="tab-btn" data-tab="action" role="tab" aria-selected="false">
+      Action / Portals <span class="tab-count" id="tab-count-action">0</span>
+    </button>
     <button type="button" class="tab-btn" data-tab="keep" role="tab" aria-selected="false">
       Protected Keep <span class="tab-count" id="tab-count-keep">0</span>
+    </button>
+    <button type="button" class="tab-btn" data-tab="all" role="tab" aria-selected="false">
+      All Services <span class="tab-count" id="tab-count-all">0</span>
     </button>
   </nav>
 
   <section class="controls-bar" aria-label="Filters and bulk actions">
     <div class="filters">
-      <input type="search" id="search-input" class="search-input" placeholder="Search domain, service, email, or notes... (press /)" aria-label="Search services" />
+      <input type="search" id="search-input" class="search-input" placeholder="Search company, domain, email, or notes... (press /)" aria-label="Search services" />
       <select id="category-filter" class="filter-select" aria-label="Filter by category">
         <option value="">All categories</option>
       </select>
@@ -582,14 +766,14 @@
       <thead>
         <tr>
           <th style="width: 24%;">Service &amp; Domain</th>
-          <th style="width: 14%;">Category &amp; Sources</th>
+          <th style="width: 15%;">Status &amp; Sources</th>
           <th style="width: 12%;">Last Activity</th>
-          <th style="width: 26%;">Evidence &amp; Action</th>
-          <th style="width: 24%;">Decision</th>
+          <th style="width: 27%;">Guidance &amp; Direct Links</th>
+          <th style="width: 22%;">Decision</th>
         </tr>
       </thead>
       <tbody id="table-body">
-        <tr><td colspan="5" class="empty-state">Loading ledger.csv...</td></tr>
+        <tr><td colspan="5" class="empty-state">Loading your discovered services...</td></tr>
       </tbody>
     </table>
   </div>
@@ -609,7 +793,7 @@
     <div>
       Shortcuts: <kbd>j</kbd>/<kbd>k</kbd> navigate &middot; <kbd>1</kbd> Keep &middot; <kbd>2</kbd> Review &middot; <kbd>3</kbd> Delete &middot; <kbd>/</kbd> search &middot; <kbd>Esc</kbd> unfocus
     </div>
-    <div>100% local in your browser &middot; Auto-saved to <code>ledger.csv</code></div>
+    <div>100% Private &amp; Local in Your Browser &middot; All decisions save automatically</div>
   </div>
 </footer>
 
@@ -631,10 +815,13 @@
   const PRIORITY1_ACTIONS = new Set(["both", "self_service_delete"]);
   const VAULT_PREFIXES = ["vault", "1password", "protonpass", "bitwarden", "keepass", "csv_vault"];
   const MAIL_PREFIXES = ["gmail", "protonmail", "imap", "mbox", "eml", "mail"];
+  const HTTPS_URL_RE = /https:\/\/[^\s"'<>)]+/gi;
 
   const state = {
     rows: [],
     byDomain: new Map(),
+    existingApproval: null,
+    lifecycle: { status_counts: {}, queued_count: 0, quick_verifications: {} },
     tab: "priority1",
     search: "",
     category: "",
@@ -656,7 +843,7 @@
   });
 
   function esc(str) {
-    return String(str || "")
+    return String(str ?? "")
       .replace(/&/g, "&amp;")
       .replace(/</g, "&lt;")
       .replace(/>/g, "&gt;")
@@ -677,6 +864,41 @@
     return "gdpr_email";
   }
 
+  function extractRowLinks(row) {
+    const urls = [];
+    const seen = new Set();
+    const notes = String(row.notes || "");
+    for (const raw of notes.match(HTTPS_URL_RE) || []) {
+      const clean = raw.replace(/[.,;:)>]+$/, "");
+      if (clean.startsWith("https://") && !seen.has(clean)) {
+        seen.add(clean);
+        urls.push(clean);
+      }
+    }
+    const qv = (state.lifecycle.quick_verifications || {})[String(row.domain || "").toLowerCase()];
+    if (qv && Array.isArray(qv.verification_urls)) {
+      for (const u of qv.verification_urls) {
+        const clean = String(u || "").trim();
+        if (clean.startsWith("https://") && !seen.has(clean)) {
+          seen.add(clean);
+          urls.push(clean);
+        }
+      }
+    }
+    const otps = qv && Array.isArray(qv.otp_codes) ? qv.otp_codes : [];
+    return { urls, otps, deviceGuard: Boolean((qv && qv.device_guard) || notes.includes("[DEVICE_GUARD]")) };
+  }
+
+  function isActionOrPortalRow(row) {
+    const { urls, otps, deviceGuard } = extractRowLinks(row);
+    return row.status === "needs_user_action" || urls.length > 0 || otps.length > 0 || deviceGuard;
+  }
+
+  function isExternalDomain(dom) {
+    const d = String(dom || "").trim().toLowerCase();
+    return Boolean(d && d.includes(".") && !d.startsWith("vault:") && !d.startsWith("tx:") && !d.startsWith("sure:") && !d.startsWith("pass:"));
+  }
+
   function setSaveStatus(kind, text) {
     const pill = document.getElementById("save-pill");
     const label = document.getElementById("save-text");
@@ -685,7 +907,7 @@
   }
 
   function computeCounts() {
-    let keep = 0, review = 0, del = 0, p1 = 0;
+    let keep = 0, review = 0, del = 0, p1 = 0, action = 0;
     for (const r of state.rows) {
       if (r.decision === "KEEP") keep++;
       else if (r.decision === "REVIEW") review++;
@@ -693,8 +915,150 @@
         del++;
         if (PRIORITY1_ACTIONS.has(r.action_type)) p1++;
       }
+      if (isActionOrPortalRow(r)) action++;
     }
-    return { keep, review, del, p1 };
+    return { keep, review, del, p1, action, total: state.rows.length };
+  }
+
+  function switchTab(nextTab) {
+    state.tab = nextTab;
+    state.page = 1;
+    state.focusedIndex = 0;
+    document.querySelectorAll(".tab-btn").forEach((b) => {
+      const active = b.dataset.tab === nextTab;
+      b.classList.toggle("active", active);
+      b.setAttribute("aria-selected", active ? "true" : "false");
+    });
+    renderTable();
+  }
+
+  function makeCopyButton(label, commandText) {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "copy-chip";
+    btn.innerHTML = `<span>Copy reply: &ldquo;${esc(label)}&rdquo;</span> <code>${esc(commandText)}</code>`;
+    btn.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(commandText);
+        btn.classList.add("copied");
+        btn.firstElementChild.textContent = "Copied to clipboard — paste in your AI chat";
+        setTimeout(() => {
+          btn.classList.remove("copied");
+          btn.firstElementChild.textContent = `Copy reply: "${label}"`;
+        }, 2000);
+      } catch (_err) {
+        window.prompt("Copy this prompt into your AI chat:", commandText);
+      }
+    });
+    return btn;
+  }
+
+  function updateCoach() {
+    const c = computeCounts();
+    const lc = state.lifecycle || {};
+    const st = lc.status_counts || {};
+    const queued = Number(lc.queued_count || 0);
+    const requested = Number(st.requested || 0);
+    const verified = Number(st.verified_deleted || 0);
+    const needsAction = Number(st.needs_user_action || 0);
+    const dead = Number(st.domain_dead || 0);
+    const approved = Boolean(state.existingApproval);
+
+    const s1 = document.getElementById("step-1");
+    const s2 = document.getElementById("step-2");
+    const s3 = document.getElementById("step-3");
+    const s4 = document.getElementById("step-4");
+    for (const el of [s1, s2, s3, s4]) el.className = "step-pill";
+
+    if (verified > 0 || requested > 0) {
+      s1.classList.add("done"); s2.classList.add("done"); s3.classList.add("done"); s4.classList.add("active");
+    } else if (approved && queued > 0) {
+      s1.classList.add("done"); s2.classList.add("done"); s3.classList.add("active");
+    } else if (approved) {
+      s1.classList.add("done"); s2.classList.add("done"); s3.classList.add("active");
+    } else if (c.review === 0) {
+      s1.classList.add("done"); s2.classList.add("active");
+    } else {
+      s1.classList.add("active");
+    }
+
+    const titleEl = document.getElementById("coach-title");
+    const descEl = document.getElementById("coach-desc");
+    const actionsEl = document.getElementById("coach-actions");
+    actionsEl.innerHTML = "";
+
+    if (verified > 0 || requested > 0) {
+      titleEl.textContent = `Tracking ${verified} confirmed deletions & ${requested} awaiting company reply`;
+      descEl.textContent = needsAction > 0
+        ? `${needsAction} services need a manual portal click, verification link, or device check (see Action / Portals tab).`
+        : "Run a quick verification sweep within 24h-7d so short-lived confirmation links or OTP codes don't expire.";
+      if (needsAction > 0) {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "btn-primary";
+        b.textContent = `Open Action / Portals (${c.action})`;
+        b.addEventListener("click", () => switchTab("action"));
+        actionsEl.appendChild(b);
+      }
+      actionsEl.appendChild(makeCopyButton("Check replies & verification links", "/privacy-verify --quick 7d"));
+      return;
+    }
+
+    if (approved && queued > 0) {
+      titleEl.textContent = `${queued} deletion emails ready to send (${c.keep} protected KEEP untouched)`;
+      descEl.textContent =
+        `${c.action} portal/action items & ${dead} dead domains separated safely. ` +
+        `Copy a command below to create drafts first or start paced auto-sending, or click any privacy portal button in Action / Portals.`;
+      if (c.action > 0) {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "btn-subtle";
+        b.textContent = `Review ${c.action} Portals / Actions`;
+        b.addEventListener("click", () => switchTab("action"));
+        actionsEl.appendChild(b);
+      }
+      actionsEl.appendChild(makeCopyButton("Start paced sending", "/privacy-drip --paced"));
+      actionsEl.appendChild(makeCopyButton("Create drafts first", "/privacy-drip --drafts-only"));
+      return;
+    }
+
+    if (approved) {
+      titleEl.textContent = "Step 2 complete — your decisions are locked";
+      descEl.textContent =
+        `${state.existingApproval.approved_count || c.del} deletions approved (${c.keep} protected KEEP untouched). ` +
+        `Next: paste the command on the right into your AI agent to verify live domains, find privacy contacts, and prepare your queue.`;
+      actionsEl.appendChild(makeCopyButton("Prepare erasure queue", "/privacy-prepare"));
+      return;
+    }
+
+    if (c.review > 0) {
+      titleEl.textContent = `Step 1: Review ${c.review} uncertain service${c.review === 1 ? "" : "s"}`;
+      descEl.textContent =
+        "Use Keep (1) for accounts you actively use, or Delete (3) for old services you want erased. Every click saves automatically.";
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "btn-primary";
+      b.textContent = `Review ${c.review} Uncertain Services`;
+      b.addEventListener("click", () => switchTab("review"));
+      actionsEl.appendChild(b);
+      return;
+    }
+
+    titleEl.textContent = `Step 2: Confirm ${c.del} deletions and lock your protected KEEP list`;
+    descEl.textContent =
+      `All uncertain items are resolved. Scan All Delete (${c.del}) to make sure no active account is marked Delete, then click Lock & Approve.`;
+    const scanBtn = document.createElement("button");
+    scanBtn.type = "button";
+    scanBtn.className = "btn-subtle";
+    scanBtn.textContent = `Scan All Delete (${c.del})`;
+    scanBtn.addEventListener("click", () => switchTab("delete"));
+    const lockBtn = document.createElement("button");
+    lockBtn.type = "button";
+    lockBtn.className = "btn-primary";
+    lockBtn.textContent = `Lock & Approve ${c.del} Deletions`;
+    lockBtn.addEventListener("click", () => document.getElementById("approve-btn").click());
+    actionsEl.appendChild(scanBtn);
+    actionsEl.appendChild(lockBtn);
   }
 
   function updateCounters() {
@@ -707,7 +1071,13 @@
     document.getElementById("tab-count-priority1").textContent = c.p1;
     document.getElementById("tab-count-review").textContent = c.review;
     document.getElementById("tab-count-delete").textContent = c.del;
+    document.getElementById("tab-count-action").textContent = c.action;
     document.getElementById("tab-count-keep").textContent = c.keep;
+    document.getElementById("tab-count-all").textContent = c.total;
+
+    const p1Btn = document.getElementById("tab-btn-priority1");
+    if (p1Btn) p1Btn.style.display = c.p1 > 0 ? "" : "none";
+    updateCoach();
   }
 
   function getFilteredRows() {
@@ -723,6 +1093,8 @@
         if (r.decision !== "REVIEW") return false;
       } else if (tab === "delete") {
         if (r.decision !== "DELETE") return false;
+      } else if (tab === "action") {
+        if (!isActionOrPortalRow(r)) return false;
       } else if (tab === "keep") {
         if (r.decision !== "KEEP") return false;
       }
@@ -735,6 +1107,17 @@
       }
       return true;
     });
+  }
+
+  function renderStatusBadge(row, extra) {
+    const st = String(row.status || "").trim();
+    if (st === "verified_deleted") return `<span class="status-pill deleted">&#10003; Confirmed Deleted</span>`;
+    if (st === "requested") return `<span class="status-pill requested">&#9203; Request Sent (${esc(row.request_date || "pending")})</span>`;
+    if (extra.deviceGuard) return `<span class="status-pill action">&#9888; Hardware / Device Guard</span>`;
+    if (st === "needs_user_action") return `<span class="status-pill action">&#128279; Action / Portal Required</span>`;
+    if (st === "domain_dead") return `<span class="status-pill dead">&#8856; Dead / Unreachable Domain</span>`;
+    if (st === "approved") return `<span class="status-pill deleted">&#10003; Queued for Erasure</span>`;
+    return "";
   }
 
   function renderTable() {
@@ -775,14 +1158,30 @@
       const srcs = (r.sources || "").split("|").filter(Boolean);
       const srcTags = srcs.map((s) => `<span class="meta-tag">${esc(s)}</span>`).join("");
       const focusedClass = idx === state.focusedIndex ? "kb-focused" : "";
+      const domainHtml = isExternalDomain(r.domain)
+        ? `<a class="svc-domain-link" href="https://${esc(r.domain)}" target="_blank" rel="noopener noreferrer">${esc(r.domain)} &#8599;</a>`
+        : `<span class="svc-domain">${esc(r.domain)}</span>`;
+      const extra = extractRowLinks(r);
+      const linksHtml = (extra.urls.length || extra.otps.length)
+        ? `<div class="portal-links">` +
+          extra.urls.map((u, ui) => {
+            const lbl = u.includes("onetrust") || u.includes("/confirm") || u.includes("/verify") ? "Confirm Erasure Link" : (ui === 0 ? "Open Privacy Portal" : "Portal Link");
+            return `<a class="portal-link-btn" href="${esc(u)}" target="_blank" rel="noopener noreferrer">${lbl} &#8599;</a>`;
+          }).join("") +
+          extra.otps.map((otp) => `<span class="otp-badge">OTP: ${esc(otp)}</span>`).join("") +
+          `</div>`
+        : "";
+      const cleanNotes = String(r.notes || "").replace(HTTPS_URL_RE, "").replace(/\(\s*\)/g, "").trim();
+
       return `
         <tr data-domain="${esc(r.domain)}" data-idx="${idx}" class="${focusedClass}">
           <td>
             <span class="svc-name">${esc(r.service)}</span>
-            <span class="svc-domain">${esc(r.domain)}</span>
+            ${domainHtml}
             ${r.email_used ? `<span class="svc-email" title="${esc(r.email_used)}">${esc(r.email_used)}</span>` : ""}
           </td>
           <td>
+            ${renderStatusBadge(r, extra)}
             <div class="meta-tags">
               <span class="meta-tag">${esc(r.category)}</span>
               ${srcTags}
@@ -790,11 +1189,12 @@
           </td>
           <td class="activity-cell">
             ${esc(r.last_activity || "—")}
-            <span class="activity-count">${esc(r.activity_count || "0")} events</span>
+            <span class="activity-count">${esc(Number(r.activity_count || 0))} ${Number(r.activity_count || 0) === 1 ? "event" : "events"}</span>
           </td>
           <td class="notes-cell">
-            ${esc(r.notes || "")}
-            ${r.action_type && r.action_type !== "none" ? `<span class="action-label">action: ${esc(r.action_type)}</span>` : ""}
+            ${esc(cleanNotes)}
+            ${linksHtml}
+            ${r.dpo_email ? `<span class="action-label">Privacy contact: ${esc(r.dpo_email)}</span>` : ""}
           </td>
           <td>
             <div class="seg-group" role="group" aria-label="Decision for ${esc(r.service)}">
@@ -810,7 +1210,7 @@
 
   async function persistUpdates(updates) {
     state.inflightSaves++;
-    setSaveStatus("saving", "Saving to ledger.csv...");
+    setSaveStatus("saving", "Saving changes...");
     try {
       const resp = await fetch("/api/update", {
         method: "POST",
@@ -830,7 +1230,7 @@
         }
       }
       state.inflightSaves = Math.max(0, state.inflightSaves - 1);
-      if (state.inflightSaves === 0) setSaveStatus("saved", "Saved to ledger.csv");
+      if (state.inflightSaves === 0) setSaveStatus("saved", "All changes saved");
     } catch (err) {
       state.inflightSaves = Math.max(0, state.inflightSaves - 1);
       setSaveStatus("error", "Save failed — retry");
@@ -862,15 +1262,16 @@
 
   function showApprovalBanner(approval) {
     if (!approval) return;
+    state.existingApproval = approval;
     const banner = document.getElementById("approval-banner");
     const txt = document.getElementById("approval-banner-text");
     const modeLabel = approval.wave_mode === "wave1_only"
-      ? "Wave 1 only (Priority 1 saved logins)"
-      : "All approved DELETEs in waves";
+      ? "Wave 1 only (saved logins first)"
+      : "All approved deletions in waves";
     const c = approval.counts || {};
     txt.innerHTML =
-      `<strong>Phase 2 Approved (${esc(modeLabel)}):</strong> ` +
-      `<strong>${esc(approval.approved_count)}</strong> DELETE services locked in <code>phase2_approved.json</code> ` +
+      `<strong>Phase 2 Locked (${esc(modeLabel)}):</strong> ` +
+      `<strong>${esc(approval.approved_count)}</strong> deletions approved ` +
       `(KEEP: ${esc(c.KEEP ?? 0)}, REVIEW: ${esc(c.REVIEW ?? 0)}, DELETE total: ${esc(c.DELETE ?? 0)}).`;
     banner.classList.add("visible");
   }
@@ -901,6 +1302,7 @@
   });
 
   document.getElementById("table-body").addEventListener("click", (e) => {
+    if (e.target.closest("a")) return;
     const btn = e.target.closest("button.seg-btn");
     const tr = e.target.closest("tr[data-domain]");
     if (!tr) return;
@@ -910,18 +1312,10 @@
   });
 
   document.querySelectorAll(".tab-btn").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      document.querySelectorAll(".tab-btn").forEach((b) => {
-        b.classList.remove("active");
-        b.setAttribute("aria-selected", "false");
-      });
-      btn.classList.add("active");
-      btn.setAttribute("aria-selected", "true");
-      state.tab = btn.dataset.tab;
-      state.page = 1;
-      state.focusedIndex = 0;
-      renderTable();
-    });
+    btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+  });
+  document.querySelectorAll("[data-jump-tab]").forEach((btn) => {
+    btn.addEventListener("click", () => switchTab(btn.dataset.jumpTab));
   });
 
   const searchInput = document.getElementById("search-input");
@@ -973,7 +1367,7 @@
     if (!filtered.length) return;
     openModal(
       "Bulk Mark as Keep",
-      "This marks all currently filtered services in this tab as KEEP and saves atomically to ledger.csv.",
+      "Marks all currently filtered services in this tab as KEEP and saves automatically.",
       `<strong>${filtered.length}</strong> services will be set to <strong>KEEP</strong>.`,
       `Mark ${filtered.length} as Keep`,
       false,
@@ -986,7 +1380,7 @@
     if (!filtered.length) return;
     openModal(
       "Bulk Mark as Delete",
-      "This marks all currently filtered services in this tab as DELETE and saves atomically to ledger.csv.",
+      "Marks all currently filtered services in this tab as DELETE for Phase 2.",
       `<strong>${filtered.length}</strong> services will be marked <strong>DELETE</strong> for Phase 2.`,
       `Mark ${filtered.length} as Delete`,
       true,
@@ -999,19 +1393,25 @@
     const c = computeCounts();
     const targetCount = waveMode === "wave1_only" ? c.p1 : c.del;
     const modeLabel = waveMode === "wave1_only"
-      ? "Wave 1 only (Priority 1 saved logins)"
-      : "All approved DELETEs in waves";
+      ? "Wave 1 only (saved logins first)"
+      : "All approved deletions in waves";
+
+    const zeroWaveWarning =
+      waveMode === "wave1_only" && targetCount === 0 && c.del > 0
+        ? `<div style="margin-top:8px;color:var(--delete-text);"><strong>Warning:</strong> 0 saved logins exist while ${c.del} DELETE services are waiting. Switch batch mode to <em>All approved deletions in waves</em> to approve them.</div>`
+        : "";
 
     openModal(
-      "Lock & Approve Phase 2",
-      "Locks decisions into phase2_approved.json and marks selected DELETE rows as status=approved. Zero emails are sent by this page.",
-      `<div><strong>Wave Mode:</strong> ${esc(modeLabel)}</div>` +
-      `<div><strong>Services approved for Phase 2:</strong> ${targetCount}</div>` +
-      `<div><strong>Protected KEEP:</strong> ${c.keep} &middot; <strong>REVIEW:</strong> ${c.review}</div>`,
+      "Lock & Approve Deletions",
+      "Locks your choices cleanly and marks selected DELETE services ready for contact lookup. Zero emails are sent by this page.",
+      `<div><strong>Batch Mode:</strong> ${esc(modeLabel)}</div>` +
+      `<div><strong>Services approved for erasure:</strong> ${targetCount}</div>` +
+      `<div><strong>Protected KEEP:</strong> ${c.keep} &middot; <strong>REVIEW:</strong> ${c.review}</div>` +
+      zeroWaveWarning,
       `Approve ${targetCount} Services`,
       false,
       async () => {
-        setSaveStatus("saving", "Locking Phase 2 approval...");
+        setSaveStatus("saving", "Locking your decisions...");
         try {
           const resp = await fetch("/api/approve", {
             method: "POST",
@@ -1020,8 +1420,9 @@
           });
           const data = await resp.json();
           if (!resp.ok || !data.ok) throw new Error(data.error || "Approval failed");
-          setSaveStatus("saved", "Phase 2 approved & saved");
+          setSaveStatus("saved", "Decisions locked");
           showApprovalBanner(data.approval);
+          updateCounters();
         } catch (err) {
           setSaveStatus("error", "Approval failed");
           console.error(err);
@@ -1077,12 +1478,13 @@
     try {
       const resp = await fetch("/api/ledger");
       const data = await resp.json();
-      if (!resp.ok) throw new Error(data.error || "Failed to load ledger");
-      if (data.profile_label) {
-        document.getElementById("profile-label").textContent = `${data.profile_label} · ledger.csv`;
-      }
+      if (!resp.ok) throw new Error(data.error || "Failed to load audit");
       state.rows = data.rows || [];
       state.byDomain = new Map(state.rows.map((r) => [r.domain, r]));
+      state.lifecycle = data.lifecycle || { status_counts: {}, queued_count: 0, quick_verifications: {} };
+
+      const profilePrefix = data.profile_label || "Personal Data Audit";
+      document.getElementById("profile-label").textContent = `${profilePrefix} · ${state.rows.length} services discovered`;
 
       const cats = Array.from(new Set(state.rows.map((r) => r.category).filter(Boolean))).sort();
       const catSel = document.getElementById("category-filter");
@@ -1102,13 +1504,33 @@
         srcSel.appendChild(opt);
       }
 
-      if (data.existing_approval) showApprovalBanner(data.existing_approval);
+      const initialCounts = computeCounts();
+      const queued = Number((state.lifecycle && state.lifecycle.queued_count) || 0);
+      if (initialCounts.p1 === 0) {
+        const fallbackTab =
+          initialCounts.review > 0
+            ? "review"
+            : (queued > 0 && initialCounts.action > 0 ? "action" : (initialCounts.del > 0 ? "delete" : "keep"));
+        state.tab = fallbackTab;
+        document.querySelectorAll(".tab-btn").forEach((b) => {
+          const active = b.dataset.tab === fallbackTab;
+          b.classList.toggle("active", active);
+          b.setAttribute("aria-selected", active ? "true" : "false");
+        });
+        if (initialCounts.del > 0 && !data.existing_approval) {
+          document.getElementById("wave-select").value = "all_waves";
+        }
+      }
+      if (data.existing_approval) {
+        document.getElementById("wave-select").value = data.existing_approval.wave_mode || "all_waves";
+        showApprovalBanner(data.existing_approval);
+      }
       updateCounters();
       renderTable();
     } catch (err) {
-      setSaveStatus("error", "Failed to load ledger.csv");
+      setSaveStatus("error", "Could not load audit");
       document.getElementById("table-body").innerHTML =
-        `<tr><td colspan="5" class="empty-state">Error loading ledger: ${esc(err.message)}</td></tr>`;
+        `<tr><td colspan="5" class="empty-state">Error loading audit: ${esc(err.message)}</td></tr>`;
     }
   }
 
