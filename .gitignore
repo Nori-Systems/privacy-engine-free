@@ -2,8 +2,7 @@ __pycache__/
 *.py[cod]
 .DS_Store
 preflight.json
-phase2_approved.json
-
 preflight_report.json
-preflight.json
 phase2_approved.json
+/ledger.csv
+/config.json
